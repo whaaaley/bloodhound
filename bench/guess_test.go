@@ -13,10 +13,15 @@ func TestGuessesCountsTheFirstTheMakerAndTheSure(t *testing.T) {
 		{"people", []models.Sure{{Model: "gpt-6.2-sol", Percent: 60}, {Model: "people", Percent: 40}}},
 		{"people", nil},
 	}
-	if got, want := guesses("all", texts), "| all | 4 | 25.0% | 50.0% | 2 | 50.0% |\n"; got != want {
+	if got, want := guesses("all", texts), "| all | 4 | 25.0% | 50.0% |\n"; got != want {
 		t.Errorf("got %q, want %q", got, want)
 	}
-	if got, want := guesses("none", nil), "| none | 0 | - | - | 0 | - |\n"; got != want {
+	if got, want := guesses("none", nil), "| none | 0 | - | - |\n"; got != want {
+		t.Errorf("got %q, want %q", got, want)
+	}
+	// What it was sure of is counted by what it said: claude twice, once rightly.
+	want := "| claude | 2 | 85.0% | 50.0% |\n| everything | 2 | 85.0% | 50.0% |\n"
+	if got := said(texts); got != want {
 		t.Errorf("got %q, want %q", got, want)
 	}
 }

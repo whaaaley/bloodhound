@@ -42,37 +42,51 @@ func guessed(suite, tune []yard.Text) string {
 			other = append(other, named{t.Model, models.Guess(t.Body)})
 		}
 	}
-	said := "| Texts | Count | First guess right | Maker right | Sure, 80% or more | Right when sure |\n| --- | ---: | ---: | ---: | ---: | ---: |\n"
+	lines := "| Written by | Texts | First guess right | Maker right |\n| --- | ---: | ---: | ---: |\n"
 	for _, model := range slices.Sorted(maps.Keys(by)) {
-		said += guesses(model, by[model])
+		lines += guesses(model, by[model])
 	}
-	return said + guesses("every model", held) + guesses("the same models on tune", other) + guesses("people on tune", people)
+	lines += guesses("every model", held) + guesses("the same models on tune", other) + guesses("people on tune", people)
+	return lines + "\n| Said, 80% sure or more | Texts | How sure | Right |\n| --- | ---: | ---: | ---: |\n" + said(slices.Concat(held, people))
 }
 
-// guesses gives one line of the table: how often the first guess was right, its maker was, and a sure one was.
+// guesses gives one line of the first table: how often the first guess was right, and how often its maker was.
 func guesses(name string, texts []named) string {
-	first, makers, often, right := 0, 0, 0, 0
+	first, makers := 0, 0
 	for _, t := range texts {
 		if len(t.guesses) == 0 {
 			continue
 		}
-		top := t.guesses[0]
-		hit := top.Model == t.writer
-		if hit {
+		if t.guesses[0].Model == t.writer {
 			first++
 		}
-		if maker(top.Model) == maker(t.writer) {
+		if maker(t.guesses[0].Model) == maker(t.writer) {
 			makers++
 		}
-		if top.Percent < sure {
+	}
+	return fmt.Sprintf("| %s | %d | %s | %s |\n", name, len(texts), share(first, len(texts)), share(makers, len(texts)))
+}
+
+// said gives the second table: what each maker's sure guesses claimed, beside how often they were right.
+func said(texts []named) string {
+	count, claimed, right := map[string]int{}, map[string]int{}, map[string]int{}
+	for _, t := range texts {
+		if len(t.guesses) == 0 || t.guesses[0].Percent < sure {
 			continue
 		}
-		often++
-		if hit {
-			right++
+		for _, name := range []string{maker(t.guesses[0].Model), "everything"} {
+			count[name]++
+			claimed[name] += t.guesses[0].Percent
+			if t.guesses[0].Model == t.writer {
+				right[name]++
+			}
 		}
 	}
-	return fmt.Sprintf("| %s | %d | %s | %s | %d | %s |\n", name, len(texts), share(first, len(texts)), share(makers, len(texts)), often, share(right, often))
+	lines := ""
+	for _, name := range slices.Sorted(maps.Keys(count)) {
+		lines += fmt.Sprintf("| %s | %d | %s | %s |\n", name, count[name], share(claimed[name], 100*count[name]), share(right[name], count[name]))
+	}
+	return lines
 }
 
 func share(part, whole int) string {

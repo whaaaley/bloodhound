@@ -48,3 +48,39 @@ func TestSharpenTrustsWhatIsRightAndDoubtsWhatIsWrong(t *testing.T) {
 		t.Errorf("right answers got %.2f, wrong ones %.2f", r, w)
 	}
 }
+
+func TestNothingLearnsFromATopicThatMeasures(t *testing.T) {
+	measures, learned := 0, 0
+	for i := range 2000 {
+		topic, source := fmt.Sprint("topic ", i), fmt.Sprint("source ", i)
+		text := list.Text{Part: "build", Topic: topic, Source: source}
+		module, sure := takes(text, false), takes(text, true)
+		if list.Measures(topic) {
+			measures++
+			if module || sure {
+				t.Fatalf("%s measures and is learned from", topic)
+			}
+		}
+		// What says how sure a score is has to be new to the modules that give it.
+		if module && sure {
+			t.Fatalf("%s teaches a module and says how sure it is", topic)
+		}
+		if module || sure {
+			learned++
+		}
+	}
+	if measures == 0 || learned == 0 {
+		t.Errorf("%d measure, %d are learned from", measures, learned)
+	}
+}
+
+func TestBesideCountsAsMuchAsWhatIsThere(t *testing.T) {
+	there := []text{{"a", true, 1}, {"b", true, 1}, {"c", false, 1}}
+	sum := 0.0
+	for _, one := range beside([]list.Written{{Body: "d"}, {Body: "e"}, {Body: "f"}, {Body: "g"}}, there) {
+		sum += one.counts
+	}
+	if sum != 2 {
+		t.Errorf("the suite counts %v beside 2", sum)
+	}
+}

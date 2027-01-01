@@ -4,6 +4,7 @@ package main
 import (
 	"log"
 	"os"
+	"slices"
 
 	"github.com/whaaaley/bloodhound/bench/list"
 	"github.com/whaaaley/bloodhound/src/clean"
@@ -29,7 +30,7 @@ func main() {
 	}
 	var texts []text
 	for _, t := range all {
-		if t.Part != "build" || list.Learns(t.Source) == named {
+		if !takes(t, named) {
 			continue
 		}
 		body, err := list.Read(list.Path(), t)
@@ -46,6 +47,7 @@ func main() {
 	if named {
 		path, file = "src/models/weights.tsv", tell(suite, texts)
 	} else {
+		suite = slices.DeleteFunc(suite, func(t list.Written) bool { return list.Measures(t.Topic) })
 		texts = append(texts, beside(suite, texts)...)
 		file = ways[os.Args[1]](texts)
 	}
@@ -54,22 +56,22 @@ func main() {
 	}
 }
 
-// beside gives the texts of the suite that modules may learn from. All together they count as much as the AI texts that are there already, so that neither way of asking a model drowns the other.
+// takes says whether a text of build may be learned from: by the modules, or by what says how sure their score is. No topic that measures is taken, and no text serves both.
+func takes(t list.Text, named bool) bool {
+	return t.Part == "build" && list.Learns(t.Source) != named && !list.Measures(t.Topic)
+}
+
+// beside gives some texts of the suite. All together they count as much as the AI texts that are there already, so that neither way of asking a model drowns the other.
 func beside(suite []list.Written, there []text) []text {
-	var more []text
-	for _, t := range suite {
-		if !list.Measures(t.Topic) {
-			more = append(more, text{clean.Text(t.Body), true, 0})
-		}
-	}
 	ai := 0
 	for _, t := range there {
 		if t.ai {
 			ai++
 		}
 	}
-	for i := range more {
-		more[i].counts = float64(ai) / float64(len(more))
+	more := make([]text, len(suite))
+	for i, t := range suite {
+		more[i] = text{clean.Text(t.Body), true, float64(ai) / float64(len(suite))}
 	}
 	return more
 }
