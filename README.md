@@ -81,7 +81,7 @@ src/
   cli/               the command, its usage page and its exit codes
   modules/           one algorithm in each folder
     modules.go       the list of those that are on
-    still/           the module that does nothing, which every other has to beat
+    grams/           words, signs and neighboring pairs, weighed by who writes them
 bench/
   main.go            measures cant and recant against each other
   answers.go         pairs each text with its answer
@@ -95,6 +95,7 @@ bench/
   table.go           lays the numbers out
   tools_edge.go      starts each version of both
   main_test.go       its tests
+  learn/             finds the weights of a module in the build texts
   list/              reads the list of texts
   score/             gives many texts their score at once
   texts/             checks the texts that cant and recant are measured on

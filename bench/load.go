@@ -3,7 +3,6 @@ package main
 import (
 	"crypto/sha256"
 	"fmt"
-	"hash/fnv"
 	"slices"
 	"strings"
 
@@ -11,17 +10,10 @@ import (
 	"github.com/whaaaley/cant/bench/yard"
 )
 
-// learns says whether modules may learn from a source of build. The other half sets the limit.
-func learns(source string) bool {
-	h := fnv.New32a()
-	h.Write([]byte(source))
-	return h.Sum32()%2 == 0
-}
-
 // choose gives the texts that set the limit, and those of one part.
 func choose(all []list.Text, part string) (limit, texts []list.Text) {
 	for _, t := range all {
-		if t.Part == "build" && !learns(t.Source) {
+		if t.Part == "build" && !list.Learns(t.Source) {
 			limit = append(limit, t)
 		} else if t.Part == part {
 			texts = append(texts, t)

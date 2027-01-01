@@ -1,6 +1,9 @@
 package list
 
-import "testing"
+import (
+	"fmt"
+	"testing"
+)
 
 func TestParseReadsTheList(t *testing.T) {
 	head := "file\tpart\tside\tsource\ttopic\tkind\tmodel\tyear\tlicense\twords\tsha256\n"
@@ -19,5 +22,17 @@ func TestParseReadsTheList(t *testing.T) {
 		if _, err := Parse(list); err == nil {
 			t.Errorf("%s was taken", name)
 		}
+	}
+}
+
+func TestHalfOfTheSourcesSetTheLimit(t *testing.T) {
+	n := 0
+	for i := range 1000 {
+		if Learns(fmt.Sprintf("author-%d", i)) {
+			n++
+		}
+	}
+	if n < 450 || n > 550 {
+		t.Fatalf("modules learn from %d of 1000 sources", n)
 	}
 }

@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 )
@@ -20,8 +21,9 @@ func TestEachTextGetsALine(t *testing.T) {
 		t.Fatal(err)
 	}
 	code, out, problem := run("Hello.", file, "-")
-	if want := "0.000  " + file + "\n0.000  -\n"; code != 0 || out != want {
-		t.Errorf("exit %d, printed %q and %q, not %q", code, out, problem, want)
+	line := `-?\d+\.\d{3}  `
+	if want := regexp.MustCompile("^" + line + regexp.QuoteMeta(file) + "\n" + line + "-\n$"); code != 0 || !want.MatchString(out) {
+		t.Errorf("exit %d, printed %q and %q, not %s", code, out, problem, want)
 	}
 }
 

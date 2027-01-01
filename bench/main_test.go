@@ -20,18 +20,6 @@ func TestTheFinalPartOpensOnce(t *testing.T) {
 	}
 }
 
-func TestHalfOfTheSourcesSetTheLimit(t *testing.T) {
-	n := 0
-	for i := range 1000 {
-		if learns(fmt.Sprintf("author-%d", i)) {
-			n++
-		}
-	}
-	if n < 450 || n > 550 {
-		t.Fatalf("modules learn from %d of 1000 sources", n)
-	}
-}
-
 func TestMoveNamesAModuleThatIsNowhere(t *testing.T) {
 	if err := move(filepath.Join(t.TempDir(), "texts.tsv"), "nowhere"); err == nil || !strings.Contains(err.Error(), "nowhere") {
 		t.Fatalf("got %v", err)

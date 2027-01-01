@@ -3,6 +3,7 @@ package list
 
 import (
 	"fmt"
+	"hash/fnv"
 	"path/filepath"
 	"strconv"
 	"strings"
@@ -53,4 +54,11 @@ func row(line string) (Text, error) {
 		return Text{}, fmt.Errorf("the words are %q", v[9])
 	}
 	return Text{v[0], v[1], v[2], v[3], v[4], v[5], v[6], year, v[8], words, v[10]}, nil
+}
+
+// Learns says whether modules may learn from a source of build. The other half sets the limit.
+func Learns(source string) bool {
+	h := fnv.New32a()
+	h.Write([]byte(source))
+	return h.Sum32()%2 == 0
 }
