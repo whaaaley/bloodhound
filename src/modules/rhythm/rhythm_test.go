@@ -9,7 +9,7 @@ import (
 )
 
 func TestSentencesEndAtASignOrAnEmptyLine(t *testing.T) {
-	got := sentences("One two. Three v1.2 four! A title\n\nFive?")
+	got, _ := lengths("One two. Three v1.2 four! A title\n\nFive?")
 	if want := []float64{2, 3, 2, 1}; !slices.Equal(got, want) {
 		t.Fatalf("got %v, want %v", got, want)
 	}

@@ -62,16 +62,14 @@ func Run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	if len(args) == 0 {
 		return stop("no file named", "run bloodhound <file>, or bloodhound help for the full usage")
 	}
-	answers := make([]answer, len(args))
-	for i, name := range args {
-		text, err := open(name, stdin)
-		if err != nil {
-			return stop(err.Error(), "name a file that can be read")
+	answers, err := askAll(args, stdin)
+	if !list {
+		for _, a := range answers {
+			fmt.Fprint(stdout, a)
 		}
-		answers[i] = ask(name, text)
-		if !list {
-			fmt.Fprint(stdout, answers[i])
-		}
+	}
+	if err != nil {
+		return stop(err.Error(), "name a file that can be read")
 	}
 	if list {
 		if err := json.NewEncoder(stdout).Encode(answers); err != nil {

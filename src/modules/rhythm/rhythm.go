@@ -3,12 +3,14 @@ package rhythm
 
 import (
 	_ "embed"
+	"hash/maphash"
 	"math"
 	"slices"
 	"strconv"
 	"strings"
 	"sync"
 	"unicode"
+	"unicode/utf8"
 
 	"github.com/whaaaley/bloodhound/src/read"
 )
@@ -73,41 +75,97 @@ func Off(value, usual, spread float64) float64 {
 
 // Values gives the numbers that Names names, or none for a text without words.
 func Values(text string) []float64 {
-	words := strings.FieldsFunc(strings.ToLower(text), func(r rune) bool { return !unicode.IsLetter(r) && r != '\'' })
-	if len(words) == 0 {
+	words := count(text)
+	if words.all == 0 {
 		return nil
 	}
-	letters := 0.0
-	for _, word := range words {
-		letters += float64(len(word))
-	}
-	all := float64(len(words))
-	lengths, blocks := sentences(text), paragraphs(text)
+	all := float64(words.all)
+	lengths, blocks := lengths(text)
 	middle, spread := usual(lengths)
 	block, blockSpread := usual(blocks)
 	jump := 0.0
 	for i := 1; i < len(lengths); i++ {
 		jump += math.Abs(lengths[i]-lengths[i-1]) / float64(len(lengths)-1)
 	}
-	values := []float64{middle, spread, spread / middle, jump / middle, block, blockSpread / block, different(words) / math.Pow(all, .8), letters / all, slices.Max(lengths) / middle, slices.Min(lengths) / middle}
+	values := make([]float64, 0, len(Names))
+	values = append(values, middle, spread, spread/middle, jump/middle, block, blockSpread/block, float64(words.different)/math.Pow(all, .8), float64(words.letters)/all, slices.Max(lengths)/middle, slices.Min(lengths)/middle)
 	for _, sign := range signs {
 		values = append(values, math.Sqrt(float64(strings.Count(text, sign))/all))
 	}
-	for _, ending := range endings {
-		n := 0.0
-		for _, word := range words {
-			if strings.HasSuffix(word, ending) {
-				n++
-			}
-		}
-		values = append(values, math.Sqrt(n/all))
+	for _, n := range words.endings {
+		values = append(values, math.Sqrt(float64(n)/all))
 	}
 	return values
 }
 
-func different(words []string) float64 {
-	sorted := slices.Sorted(slices.Values(words))
-	return float64(len(slices.Compact(sorted)))
+// counted is what the words of a text are like: how many there are, their letters in bytes, how many differ, and how many have each ending.
+type counted struct {
+	all, letters, different int
+	endings                 [8]int
+}
+
+// count takes letters and ' as words, in small letters.
+func count(text string) counted {
+	var c counted
+	seen := make([]uint64, 0, len(text)/4)
+	word := make([]byte, 0, 32)
+	end := func() {
+		if len(word) == 0 {
+			return
+		}
+		c.all++
+		c.letters += len(word)
+		seen = append(seen, maphash.Bytes(seed, word))
+		for i, ending := range endings {
+			if len(word) >= len(ending) && string(word[len(word)-len(ending):]) == ending {
+				c.endings[i]++
+			}
+		}
+		word = word[:0]
+	}
+	for _, r := range text {
+		if r < utf8.RuneSelf {
+			if small := r | 0x20; small >= 'a' && small <= 'z' {
+				word = append(word, byte(small))
+			} else if r == '\'' {
+				word = append(word, '\'')
+			} else {
+				end()
+			}
+			continue
+		}
+		if r = unicode.ToLower(r); unicode.IsLetter(r) {
+			word = utf8.AppendRune(word, r)
+		} else {
+			end()
+		}
+	}
+	end()
+	slices.Sort(seen)
+	c.different = len(slices.Compact(seen))
+	return c
+}
+
+var seed = maphash.MakeSeed()
+
+// lengths gives the words of each sentence and of each paragraph. A sentence ends with its sign or its paragraph.
+func lengths(text string) (sentences, paragraphs []float64) {
+	for block := range strings.SplitSeq(text, "\n\n") {
+		words, open := 0.0, 0.0
+		for word := range strings.FieldsSeq(block) {
+			words, open = words+1, open+1
+			if last := word[len(word)-1]; last == '.' || last == '!' || last == '?' {
+				sentences, open = append(sentences, open), 0
+			}
+		}
+		if open > 0 {
+			sentences = append(sentences, open)
+		}
+		if words > 0 {
+			paragraphs = append(paragraphs, words)
+		}
+	}
+	return sentences, paragraphs
 }
 
 // usual gives the middle of the numbers, and how far they are from it.
@@ -120,33 +178,4 @@ func usual(numbers []float64) (middle, spread float64) {
 		spread += (v - middle) * (v - middle) / n
 	}
 	return middle, math.Sqrt(spread)
-}
-
-// paragraphs gives the words of each.
-func paragraphs(text string) []float64 {
-	var lengths []float64
-	for block := range strings.SplitSeq(text, "\n\n") {
-		if n := len(strings.Fields(block)); n > 0 {
-			lengths = append(lengths, float64(n))
-		}
-	}
-	return lengths
-}
-
-// sentences gives the words of each.
-func sentences(text string) []float64 {
-	var lengths []float64
-	for block := range strings.SplitSeq(text, "\n\n") {
-		n := 0.0
-		for _, word := range strings.Fields(block) {
-			n++
-			if strings.ContainsAny(word[len(word)-1:], ".!?") {
-				lengths, n = append(lengths, n), 0
-			}
-		}
-		if n > 0 {
-			lengths = append(lengths, n)
-		}
-	}
-	return lengths
 }
