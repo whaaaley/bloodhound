@@ -18,10 +18,10 @@ func git(project string, args ...string) (string, error) {
 	return strings.TrimSpace(string(out)), nil
 }
 
-// tree gives Git's checksum of a project's modules as they lie in its folder, committed or not.
+// tree gives Git's checksum of a project's code as it lies in its folder, committed or not.
 func tree(project, temp string) (string, error) {
 	sum := ""
-	for _, args := range [][]string{{"read-tree", "HEAD"}, {"add", "--all", "src/modules"}, {"write-tree", "--prefix=src/modules/"}} {
+	for _, args := range [][]string{{"read-tree", "HEAD"}, {"add", "--all", "src"}, {"write-tree", "--prefix=src/"}} {
 		cmd := exec.Command("git", append([]string{"-C", project}, args...)...)
 		cmd.Env = append(os.Environ(), "GIT_INDEX_FILE="+filepath.Join(temp, "index"))
 		out, err := cmd.Output()

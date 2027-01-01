@@ -1,6 +1,9 @@
 package yard
 
-import "slices"
+import (
+	"math"
+	"slices"
+)
 
 const draws = 1000
 
@@ -58,7 +61,7 @@ func border(set []scored, times []float64) float64 {
 	return limit
 }
 
-// share is how many of 100 texts on one side lie above the limit.
+// share is how many of 100 texts on one side lie above the limit, and no number where none was drawn.
 func share(set []scored, times []float64, limit float64, ai bool) float64 {
 	above, total := 0.0, 0.0
 	for _, s := range set {
@@ -71,7 +74,7 @@ func share(set []scored, times []float64, limit float64, ai bool) float64 {
 		}
 	}
 	if total == 0 {
-		return 0
+		return math.NaN()
 	}
 	return 100 * above / total
 }
@@ -81,14 +84,19 @@ func draw(limit, texts []scored, number func(a, b []float64) float64) Range {
 	dice := dice(2026)
 	a, b := ones(limit), ones(texts)
 	got := Range{Value: number(a, b)}
-	all := make([]float64, draws)
-	for i := range all {
+	all := make([]float64, 0, draws)
+	for range draws {
 		dice.throw(a)
 		dice.throw(b)
-		all[i] = number(a, b)
+		if n := number(a, b); !math.IsNaN(n) {
+			all = append(all, n)
+		}
+	}
+	if len(all) == 0 {
+		return Range{}
 	}
 	slices.Sort(all)
-	got.Low, got.High = all[draws*25/1000], all[draws*975/1000-1]
+	got.Low, got.High = all[len(all)*25/1000], all[max(1, len(all)*975/1000)-1]
 	return got
 }
 

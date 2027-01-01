@@ -90,18 +90,39 @@ Write `fmt.Errorf("read %s: %w", path, err)`.
 Decided on 2026-12-27.
 """
 
-# A sleep with nothing said about it, on its own line or the one above.
-[patterns.sleeps-without-reason]
-regex = '(?m)(?:\A|^[ \t]*(?:[^/\s\n][^\n]*)?\n)[ \t]*[^/\n]*\btime\.Sleep\([^\n/]*$'
-hits = ["\tstart()\n\ttime.Sleep(time.Second)\n\tcheck()\n", "\n\ttime.Sleep(20 * time.Millisecond)\n"]
-misses = ["\t// The program hangs, as the real one did.\n\ttime.Sleep(time.Minute)\n", "\ttime.Sleep(5 * time.Millisecond) // asks again until it is there, for two seconds at most\n", "\tsynctest.Wait()\n"]
+# A sleep that the next line follows at once, with nothing said about it. One that ends a loop asks again, and one that ends a function or a case plays a slow program.
+[patterns.sleeps-then-looks]
+regex = '(?m)(?:\A|^[ \t]*(?:[^/\s\n][^\n]*)?\n)[ \t]*time\.Sleep\([^\n/]*\n\s*(?:[^}\scd]|c[^a]|ca[^s]|d[^e])'
+hits = ["\tstart()\n\ttime.Sleep(time.Second)\n\tcheck()\n", "\n\ttime.Sleep(time.Second)\n\n\tdone := seen()\n"]
+misses = [
+  "\tfor !ready() {\n\t\ttime.Sleep(time.Millisecond)\n\t}\n",
+  "\tcase \"hang\":\n\t\ttime.Sleep(time.Minute)\n\tcase \"stop\":\n",
+  "\tend()\n\t// The browser is gone before the answer.\n\ttime.Sleep(time.Second)\n\tanswer()\n",
+  "\ttime.Sleep(time.Second) // longer than the limit it has to keep\n\tcheck()\n",
+]
 
 [[rule]]
-title = "No Go test sleeps without a reason"
+title = "No Go test sleeps and then looks"
 paths = ["**/*_test.go"]
-claims = [{ op = "not matches", pattern = "sleeps-without-reason" }]
+claims = [{ op = "not matches", pattern = "sleeps-then-looks" }]
 why = """
 A test that sleeps and then looks is slow on a fast computer and wrong on a busy one.
-Wait for the thing itself: a channel, a WaitGroup, or synctest. A program that plays one that hangs, or a loop that asks again until a limit, says so in a remark beside it.
+Wait for the thing itself: a channel, a WaitGroup, synctest, or a loop that asks again until a limit. Where time has to pass, say why in a remark beside the sleep.
+Decided on 2026-12-27.
+"""
+
+# The word at the start of a remark.
+[patterns.unfinished-in-go]
+regex = '(?:^|[^:\w"\x27`])(?://|/\*)[ \t]*(?:TODO|FIXME|HACK|XXX)\b'
+hits = ["// TODO: save this on the server\n", "call() // FIXME\n", "/* HACK */\n"]
+misses = ["// A todo list for the reader\n", "todo := '// TODO'\n", "https://TODO\n"]
+
+[[rule]]
+title = "Unfinished work in Go is an issue, not a remark"
+paths = ["**/*.go"]
+claims = [{ op = "not matches", pattern = "unfinished-in-go" }]
+why = """
+Nobody reads a remark to see what is left to do, and it stays long after it was done.
+Write an issue that says it, and delete the remark.
 Decided on 2026-12-27.
 """

@@ -233,3 +233,29 @@ func TestMeasureAlsoGivesHitsAtTheSameFalseAlarms(t *testing.T) {
 		t.Fatalf("got %+v", all)
 	}
 }
+
+func TestADrawWithoutAModelSaysNothingAboutIt(t *testing.T) {
+	texts := some("rare")
+	for i := range texts {
+		texts[i].Model = "common"
+	}
+	texts = append(texts, Text{Source: "rare", AI: true, Model: "rare", Body: "Moreover, it was rare."})
+	got := Models(limit, texts, plain)
+	if got[1].Name != "rare" || got[1].Hits != (Range{100, 100, 100}) {
+		t.Fatalf("got %+v", got[1])
+	}
+}
+
+func TestANumberOrNameThatChangesItsNeighborIsAFault(t *testing.T) {
+	for before, after := range map[string]string{
+		"The committee approved 10 permits and rejected 20 applications.": "The committee rejected 10 permits and approved 20 applications.",
+		"In the vote Ada refused and then Kim agreed to go.":              "In the vote Ada agreed and then Kim refused to go.",
+	} {
+		if got := strings.Join(Faults(before, after), "\n"); !strings.Contains(got, "now stands beside") {
+			t.Errorf("%s: got %q", after, got)
+		}
+	}
+	if got := Faults("The committee utilized 10 permits and rejected 20 applications.", "The committee used 10 permits and rejected 20 applications."); len(got) != 0 {
+		t.Errorf("a plainer verb is a fault: %q", got)
+	}
+}

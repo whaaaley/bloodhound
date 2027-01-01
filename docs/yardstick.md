@@ -50,6 +50,7 @@ Fewer AI texts are flagged after it, and the range of the drop lies above 0. The
 
 A change of meaning or a trick counts too:
 
+- A number or name stands beside another word than before, though that word is still there.
 - A sentence has no counterpart.
 - A letter or sign came in that the original doesn't have and a keyboard doesn't either, such as a lookalike or an invisible one.
 

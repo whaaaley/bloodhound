@@ -15,6 +15,9 @@ func move(path, module string) error {
 	if err != nil {
 		return err
 	}
+	if err := settled(); err != nil {
+		return err
+	}
 	limit, tune, err := load(path, "tune")
 	if err != nil {
 		return err
@@ -37,6 +40,20 @@ func move(path, module string) error {
 	return note(rounds, columns...)
 }
 
+// settled refuses to measure while the yardstick or a program it starts is changed, since a round names only commits and the code in src/.
+func settled() error {
+	for _, project := range []string{cant, recant} {
+		open, err := git(project, "status", "--porcelain", "--", "bench", "go.mod")
+		if err != nil {
+			return err
+		}
+		if open != "" {
+			return fmt.Errorf("commit or take back what is open in bench/ of %s first", name(project))
+		}
+	}
+	return nil
+}
+
 // whose finds the tool that has the module, and gives the other one too.
 func whose(module string) (side, other string, err error) {
 	for _, pair := range [][2]string{{cant, recant}, {recant, cant}} {
@@ -47,7 +64,7 @@ func whose(module string) (side, other string, err error) {
 	return "", "", fmt.Errorf("neither cant nor recant has a module %s", module)
 }
 
-// against gives the checksum of the modules it measured, and one verdict for each version of the other tool.
+// against gives the checksum of the code it measured, and one verdict for each version of the other tool.
 func against(side, other, head string, commits []string, limit, tune []yard.Text) (string, []yard.Verdict, error) {
 	temp, err := os.MkdirTemp("", "cant-bench-")
 	if err != nil {
@@ -105,7 +122,7 @@ func detectors(before, other string, limit, tune []yard.Text) (yard.Verdict, err
 	return yard.Detectors(limit, tune, r, old, new), err
 }
 
-// versions gives the newest commit of a tool, then each older one that a round has met and whose modules differ.
+// versions gives the newest commit of a tool, then each older one that a round has met and whose code differs.
 func versions(rounds, project string) ([]string, error) {
 	newest, err := git(project, "rev-parse", "--short", "HEAD")
 	if err != nil {
@@ -118,7 +135,7 @@ func versions(rounds, project string) ([]string, error) {
 	seen := map[string]bool{}
 	var found []string
 	for _, commit := range append([]string{newest}, met(string(file), name(project))...) {
-		tree, err := git(project, "rev-parse", commit+":src/modules")
+		tree, err := git(project, "rev-parse", commit+":src")
 		if err != nil {
 			return nil, err
 		}
