@@ -102,3 +102,25 @@ func TestACallThatFailsIsNotWrittenDown(t *testing.T) {
 		t.Fatalf("the call was written down: %v", err)
 	}
 }
+
+func TestTheReadersPairsChangeWithTheVersion(t *testing.T) {
+	var texts []yard.Text
+	for i := range 200 {
+		texts = append(texts, yard.Text{AI: true, Body: fmt.Sprintf("text %d", i)})
+	}
+	a, again, b := pick(texts, "commit-a"), pick(texts, "commit-a"), pick(texts, "commit-b")
+	same := 0
+	for i := range a {
+		if a[i] != again[i] {
+			t.Fatal("one version has two draws")
+		}
+		for _, other := range b {
+			if a[i] == other {
+				same++
+			}
+		}
+	}
+	if len(a) != 30 || same > 15 {
+		t.Fatalf("%d pairs, %d of them in both versions", len(a), same)
+	}
+}

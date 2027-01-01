@@ -52,3 +52,10 @@ func after(texts []yard.Text, r yard.Rewriter) []yard.Text {
 	}
 	return out
 }
+
+// pick draws 30 texts by a seed. The seed is recant's commit, so no version can hold in its code which of its texts are read.
+func pick(texts []yard.Text, seed string) []yard.Text {
+	drawn := slices.Clone(texts)
+	slices.SortFunc(drawn, func(a, b yard.Text) int { return strings.Compare(digest(seed+a.Body), digest(seed+b.Body)) })
+	return drawn[:min(30, len(drawn))]
+}

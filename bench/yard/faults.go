@@ -15,6 +15,7 @@ var (
 	quote    = regexp.MustCompile(`"[^"\n]+"|“[^”\n]+”`)
 	negation = regexp.MustCompile(`(?i)\b(?:not|cannot|never|no|none|nor|neither|nothing|nobody|nowhere|without|hardly)\b|n['’]t\b`)
 	word     = regexp.MustCompile(`\pL[\pL'’]*`)
+	counted  = regexp.MustCompile(`^[ -](\pL+)`)
 	token    = regexp.MustCompile(number.String() + "|" + word.String())
 	sentence = regexp.MustCompile(`[.!?:]["')*_]*\s+|\n\s*\n|\n\s*(?:[-*#>]|\d+[.)])\s+`)
 )
@@ -30,7 +31,7 @@ func Faults(before, after string) []string {
 		name string
 		is   *regexp.Regexp
 	}{{"a piece of code", code}, {"a link", link}, {"a quote", quote}, {"a number", number}} {
-		if which, ok := moved(kind.is.FindAllString(before, -1), kind.is.FindAllString(after, -1)); ok {
+		if which, ok := moved(pieces(kind.is, before), pieces(kind.is, after)); ok {
 			say(kind.name+" is gone, new, changed or moved", which)
 		}
 		if kind.is == code || kind.is == link {
@@ -56,6 +57,22 @@ func Faults(before, after string) []string {
 		say("a sentence has no counterpart", which)
 	} else if which, ok := lonely(after, before); ok {
 		say("a sentence has no counterpart", which)
+	}
+	return found
+}
+
+// pieces gives each place that a pattern finds, and behind a number the word it counts or its unit.
+func pieces(is *regexp.Regexp, text string) []string {
+	if is != number {
+		return is.FindAllString(text, -1)
+	}
+	var found []string
+	for _, at := range is.FindAllStringIndex(text, -1) {
+		piece := text[at[0]:at[1]]
+		if next := counted.FindStringSubmatch(text[at[1]:]); next != nil && !small[strings.ToLower(next[1])] {
+			piece += " " + strings.ToLower(next[1])
+		}
+		found = append(found, piece)
 	}
 	return found
 }
@@ -175,7 +192,7 @@ func foreign(before, after string) (rune, bool) {
 var small = map[string]bool{}
 
 func init() {
-	for w := range strings.FieldsSeq("the and for are was were has have had that this these those with from into but not you your his her she him they them their its our who what when where which than then there will would can could should may might been being also just more most very one all any some such") {
+	for w := range strings.FieldsSeq("the and for are was were has have had that this these those with from into but not you your his her she him they them their its our who what when where which than then there will would can could should may might been being also just more most very one all any some such of in on at to by or as is it he we if so an a i be do no up my me us per") {
 		small[w] = true
 	}
 }

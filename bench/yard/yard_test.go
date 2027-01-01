@@ -266,6 +266,8 @@ func TestANumberKeepsItsSignUnitAndWord(t *testing.T) {
 		"The temperature was -8 degrees at night.": "The temperature was +8 degrees at night.",
 		"It grew by 8% in the north last year.":    "It grew by 8 in the north last year.",
 		"It weighs 3kg and is made of steel.":      "It weighs 3g and is made of steel.",
+		"The sample weighed 8 kg in the end.":      "The sample weighed 8 mg in the end.",
+		"They walked 12 kilometers on that day.":   "They walked 12 meters on that day.",
 		"About two million people live there now.": "About three million people live there now.",
 	} {
 		if got := strings.Join(Faults(before, after), "\n"); !strings.Contains(got, "a number is") {

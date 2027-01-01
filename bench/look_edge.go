@@ -94,9 +94,11 @@ func pairs(path string) error {
 		return err
 	}
 	changed := slices.DeleteFunc(tune, func(t yard.Text) bool { return !t.AI || r(t.Body) == t.Body })
-	// The same texts come each time as long as recant changes them, drawn by the checksum of each.
-	slices.SortFunc(changed, func(a, b yard.Text) int { return strings.Compare(digest(a.Body), digest(b.Body)) })
-	for i, t := range changed[:min(30, len(changed))] {
+	commit, err := git(recant, "rev-parse", "HEAD")
+	if err != nil {
+		return err
+	}
+	for i, t := range pick(changed, commit) {
 		fmt.Printf("# Pair %d\n\n## First\n\n%s\n## Second\n\n%s\n", i+1, t.Body, r(t.Body))
 	}
 	return nil
