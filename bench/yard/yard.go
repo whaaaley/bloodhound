@@ -3,6 +3,7 @@ package yard
 
 import (
 	"fmt"
+	"math"
 	"slices"
 	"strings"
 )
@@ -23,7 +24,13 @@ type Rewriter func(string) string
 // Range is a number and where it lies in 95 of 100 draws, in points of 100.
 type Range struct{ Value, Low, High float64 }
 
-func (r Range) String() string { return fmt.Sprintf("%5.1f (%.1f to %.1f)", r.Value, r.Low, r.High) }
+// String says none for a number that no draw could give, since 0 is a number too.
+func (r Range) String() string {
+	if math.IsNaN(r.Value) {
+		return " none"
+	}
+	return fmt.Sprintf("%5.1f (%.1f to %.1f)", r.Value, r.Low, r.High)
+}
 
 // Row is what a detector does on some of the texts.
 type Row struct {

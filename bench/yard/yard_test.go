@@ -282,7 +282,7 @@ func TestADrawWithoutPeopleSetsNoLimit(t *testing.T) {
 	score := func(s string) float64 { return map[string]float64{"person": 1, "robot": 0.5, "tune": 0.5}[s] }
 	set := []Text{{Source: "a", Body: "person"}, {Source: "b", AI: true, Body: "robot"}}
 	got := Measure(set, []Text{{Source: "c", AI: true, Body: "tune"}}, score)[0]
-	if got.Hits != (Range{}) {
-		t.Fatalf("got %+v", got.Hits)
+	if said := got.Hits.String(); said != " none" || !math.IsNaN(got.Hits.Value) {
+		t.Fatalf("got %q", said)
 	}
 }

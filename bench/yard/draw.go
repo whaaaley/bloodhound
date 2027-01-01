@@ -93,7 +93,7 @@ func draw(limit, texts []scored, number func(a, b []float64) float64) Range {
 		}
 	}
 	if len(all) == 0 {
-		return Range{}
+		return Range{math.NaN(), math.NaN(), math.NaN()}
 	}
 	slices.Sort(all)
 	got.Low, got.High = all[len(all)*25/1000], all[max(1, len(all)*975/1000)-1]
