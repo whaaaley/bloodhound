@@ -81,7 +81,9 @@ src/
   modules/           one algorithm in each folder
     modules.go       the list of those that are on
     grams/           words, signs and neighboring pairs, weighed by who writes them
+    letters/         runs of two to four letters, weighed the same way
     rhythm/          how even sentences are, and which signs and endings they use
+  tally/             weighs the pieces of a text by who writes them
 bench/
   main.go            measures cant
   answers.go         pairs each text with its answer

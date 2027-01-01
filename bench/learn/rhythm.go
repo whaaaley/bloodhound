@@ -9,8 +9,8 @@ import (
 )
 
 const (
-	firm = 90  // tried in the learning half alone, as is the share
-	part = 0.1 // of what it says, beside grams, since both see some of the same
+	firm     = 90  // tried in the learning half alone, as is the share
+	beatPart = 0.1 // of what it says, beside grams, since both see some of the same
 )
 
 // beat gives the lines of rhythm's weights.tsv: the start, then each value with what is usual, its spread and how much it speaks for AI.
@@ -38,9 +38,9 @@ func beat(texts []text) string {
 	}
 	weights, start := learn(examples, size, firm)
 	var file strings.Builder
-	fmt.Fprintf(&file, "%.4f\n", part*start)
+	fmt.Fprintf(&file, "%.4f\n", beatPart*start)
 	for i, name := range rhythm.Names {
-		fmt.Fprintf(&file, "%s\t%.4f\t%.4f\t%.4f\n", name, usual[i], spread[i], part*weights[i])
+		fmt.Fprintf(&file, "%s\t%.4f\t%.4f\t%.4f\n", name, usual[i], spread[i], beatPart*weights[i])
 	}
 	return file.String()
 }
