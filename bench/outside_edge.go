@@ -7,13 +7,13 @@ import (
 	"github.com/whaaaley/bloodhound/bench/yard"
 )
 
-// ask prints the texts that set the limit and those of tune as one JSON list, for a detector that isn't ours.
+// ask prints the texts that set the limit and those of tune and the suite as one JSON list, for a detector that isn't ours.
 func ask(path string) error {
-	limit, tune, err := load(path, "tune")
+	limit, texts, err := load(path, "both")
 	if err != nil {
 		return err
 	}
-	in, err := question(bodies(limit, tune))
+	in, err := question(bodies(limit, texts))
 	if err != nil {
 		return err
 	}
@@ -23,7 +23,7 @@ func ask(path string) error {
 
 // outside measures such a detector by its answers, a JSON list of scores in the same order, higher for AI.
 func outside(path, file string) error {
-	limit, tune, err := load(path, "tune")
+	limit, texts, err := load(path, "both")
 	if err != nil {
 		return err
 	}
@@ -31,11 +31,11 @@ func outside(path, file string) error {
 	if err != nil {
 		return err
 	}
-	by, err := answers[float64](bodies(limit, tune), out)
+	by, err := answers[float64](bodies(limit, texts), out)
 	if err != nil {
 		return err
 	}
 	d := func(s string) float64 { return by[s] }
-	fmt.Print(table("tune", append(yard.Measure(limit, tune, d), yard.Models(limit, tune, d)...)))
+	fmt.Print(table("both", append(yard.Measure(limit, texts, d), yard.Models(limit, texts, d)...)))
 	return nil
 }

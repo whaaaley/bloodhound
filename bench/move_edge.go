@@ -71,11 +71,9 @@ func meet(path, before string) (yard.Verdict, error) {
 	if err != nil {
 		return yard.Verdict{}, err
 	}
-	all := slices.Clone(tune)
-	for _, t := range suite {
-		if t.AI {
-			all = append(all, t)
-		}
+	_, all, err := load(path, "both")
+	if err != nil {
+		return yard.Verdict{}, err
 	}
 	old, err := reader(before, limit, all)
 	if err != nil {

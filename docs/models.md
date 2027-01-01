@@ -27,13 +27,24 @@ The list knows only the models it learned from. A text by any other one is given
 
 Thirteen models each wrote on the same 320 topics. A fifth of the topics is kept from all learning, and measures. With thirteen models and people, a blind guess would be right about 7 times in 100.
 
-| Texts | Count | First guess right | Maker right | Right when 80% sure or more |
-| --- | ---: | ---: | ---: | ---: |
-| all thirteen models | 897 | 52.6% | 86.1% | 86.8% of 129 |
-| Claude, six models | 414 | 39.9% | 85.3% | 69.6% of 23 |
-| Gemini, three models | 207 | 43.0% | 77.8% | 41.7% of 12 |
-| GPT, four models | 276 | 79.0% | 93.5% | 96.8% of 94 |
-| people, other topics | 1,008 | 99.0% | 99.0% | 100.0% of 948 |
+| Written by | Texts | First guess right | Maker right |
+| --- | ---: | ---: | ---: |
+| all thirteen models | 897 | 53.5% | 87.1% |
+| Claude, six models | 414 | 41.1% | 87.0% |
+| Gemini, three models | 207 | 44.4% | 78.7% |
+| GPT, four models | 276 | 79.0% | 93.5% |
+| people, other topics | 1,008 | 99.1% | 99.1% |
+
+Sureness is counted by what bloodhound says, not by who wrote the text: of all answers that say 85%, about 85% should be right. These are the answers of 80% or more:
+
+| It says | Texts | How sure | Right |
+| --- | ---: | ---: | ---: |
+| Claude | 20 | 85.1% | 80.0% |
+| Gemini | 6 | 81.3% | 66.7% |
+| GPT | 93 | 89.6% | 96.8% |
+| people | 947 | 98.4% | 99.3% |
+
+Six answers are too few to say how sure Gemini's really are.
 
 The models of one maker write much alike, Claude's most of all. So the maker is the safer answer, and the model is a hint.
 

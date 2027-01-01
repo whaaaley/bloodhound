@@ -1,37 +1,28 @@
 package main
 
 import (
-	"slices"
-
 	"github.com/whaaaley/bloodhound/bench/list"
 	"github.com/whaaaley/bloodhound/bench/yard"
 )
 
-// load reads the texts that set the limit, and those of one part. The suite is the part of its topics that nothing learned from, beside the people of tune.
+// load reads the texts that set the limit, and those of one part: a part of the list, the suite beside the people of tune, or both, tune and the suite together. Of the suite it takes the topics that nothing learned from.
 func load(path, part string) (limit, texts []yard.Text, err error) {
 	all, err := list.Load(path)
 	if err != nil {
 		return nil, nil, err
 	}
-	named := part
-	if part == "suite" {
-		named = "tune"
-	}
-	sets, rest := choose(all, named)
+	sets, rest := choose(all, part)
 	if limit, err = open(path, sets); err != nil {
 		return nil, nil, err
 	}
-	if texts, err = open(path, rest); err != nil || part != "suite" {
-		return limit, texts, err
+	if texts, err = open(path, rest); err != nil {
+		return nil, nil, err
+	}
+	if part != "suite" && part != "both" {
+		return limit, texts, nil
 	}
 	suite, err := list.Suite(path)
-	texts = slices.DeleteFunc(texts, func(t yard.Text) bool { return t.AI })
-	for _, t := range suite {
-		if list.Measures(t.Topic) {
-			texts = append(texts, yard.Text{Source: t.Topic, Model: t.Model, AI: true, Body: t.Body})
-		}
-	}
-	return limit, texts, err
+	return limit, append(texts, measures(suite)...), err
 }
 
 func open(path string, some []list.Text) ([]yard.Text, error) {
