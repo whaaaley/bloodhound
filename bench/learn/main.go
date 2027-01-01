@@ -19,7 +19,9 @@ func main() {
 		"rhythm":  beat,
 	}
 	if len(os.Args) == 2 && os.Args[1] == "pack" {
-		write()
+		if err := write(); err != nil {
+			log.Fatal(err)
+		}
 		return
 	}
 	if len(os.Args) != 2 || ways[os.Args[1]] == nil && os.Args[1] != "models" {
@@ -60,44 +62,7 @@ func main() {
 			log.Fatal(err)
 		}
 	}
-	write()
-}
-
-// write packs every list of weights into the file that bloodhound starts with.
-func write() {
-	var lists [3]string
-	for i, path := range []string{"src/modules/grams/weights.tsv", "src/modules/letters/weights.tsv", "src/models/weights.tsv"} {
-		file, err := os.ReadFile(path)
-		if err != nil {
-			log.Fatal(err)
-		}
-		lists[i] = string(file)
-	}
-	packed, err := pack(lists[0], lists[1], lists[2])
-	if err != nil {
+	if err := write(); err != nil {
 		log.Fatal(err)
 	}
-	if err := os.WriteFile("src/read/weights.bin", packed, 0o644); err != nil {
-		log.Fatal(err)
-	}
-}
-
-// takes says whether a text of build may be learned from: by the modules, or by what says how sure their score is. No topic that measures is taken, and no text serves both.
-func takes(t list.Text, named bool) bool {
-	return t.Part == "build" && list.Learns(t.Source) != named && !list.Measures(t.Topic)
-}
-
-// beside gives some texts of the suite. All together they count as much as the LLM texts that are there already, so that neither way of asking a model drowns the other.
-func beside(suite []list.Written, there []text) []text {
-	llm := 0
-	for _, t := range there {
-		if t.llm {
-			llm++
-		}
-	}
-	more := make([]text, len(suite))
-	for i, t := range suite {
-		more[i] = text{clean.Text(t.Body), true, float64(llm) / float64(len(suite))}
-	}
-	return more
 }
