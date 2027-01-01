@@ -126,3 +126,13 @@ func (d *dice) throw(times []float64) {
 		times[d.next(len(times))]++
 	}
 }
+
+// Limit is the score above which a text is flagged, set by the people among the texts.
+func Limit(texts []Text, d Detector) float64 {
+	set := score(texts, d)
+	times := make([]float64, len(texts))
+	for i := range times {
+		times[i] = 1
+	}
+	return border(set, times)
+}

@@ -3,6 +3,7 @@ package yard
 import (
 	"fmt"
 	"math"
+	"strconv"
 	"strings"
 	"testing"
 )
@@ -151,6 +152,16 @@ func TestADrawWithoutAModelSaysNothingAboutIt(t *testing.T) {
 	got := Models(limit, texts, plain)
 	if got[1].Name != "rare" || got[1].Hits != (Range{100, 100, 100}) {
 		t.Fatalf("got %+v", got[1])
+	}
+}
+
+func TestLimitLetsOneInAHundredPeopleAbove(t *testing.T) {
+	texts := []Text{{Source: "model", LLM: true, Body: strings.Repeat("a", 500)}}
+	for i := 1; i <= 200; i++ {
+		texts = append(texts, Text{Source: strconv.Itoa(i), Body: strings.Repeat("a", i)})
+	}
+	if got := Limit(texts, func(body string) float64 { return float64(len(body)) }); got != 198 {
+		t.Errorf("the limit is %v, not 198", got)
 	}
 }
 

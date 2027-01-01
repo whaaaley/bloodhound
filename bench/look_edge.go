@@ -54,7 +54,8 @@ func totals(path, part string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	return table(part, append(yard.Measure(limit, texts, d), yard.Models(limit, texts, d)...)), nil
+	rows := append(yard.Measure(limit, texts, d), yard.Models(limit, texts, d)...)
+	return table(part, rows) + fmt.Sprintf("  a text is flagged above %.3f\n", yard.Limit(limit, d)), nil
 }
 
 func show(path, part string) error {

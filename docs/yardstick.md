@@ -17,7 +17,7 @@ Each `move` adds a line to `~/.local/share/bloodhound/rounds.tsv`, and each look
 
 ## The limit
 
-A text is flagged when its score is above the limit. The limit is the lowest one at which no more than 1 in 100 people's texts is flagged.
+A text is flagged when its score is above the limit. The limit is the lowest one at which no more than 1 in 100 people's texts is flagged. Today it is 3.591, and every table ends with it.
 
 It comes from one half of build, split by source. Modules learn from the other half, since a module knows the texts it learned from too well to set a limit on them.
 

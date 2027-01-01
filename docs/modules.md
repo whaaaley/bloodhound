@@ -5,7 +5,7 @@ A module is one algorithm. It has a folder of its own in `src/modules/`, reads t
 ```go
 type Module interface {
 	Name() string
-	Score(text string) float64
+	Score(text read.Text) float64
 }
 ```
 
