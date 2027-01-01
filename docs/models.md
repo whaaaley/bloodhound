@@ -49,6 +49,8 @@ Thirteen models each wrote on the same 320 topics. A fifth of the topics is kept
 | the same models on tune | 675 | 61.2% | 91.3% |
 | people on tune | 1008 | 99.1% | 99.1% |
 
+## How sure it is
+
 Sureness is counted by what bloodhound says, not by who wrote the text: of all answers that say 85%, about 85% should be right. These are the answers of 80% or more:
 
 | Said, 80% sure or more | Texts | How sure | Right |
