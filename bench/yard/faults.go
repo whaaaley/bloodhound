@@ -2,7 +2,6 @@ package yard
 
 import (
 	"fmt"
-	"maps"
 	"regexp"
 	"slices"
 	"strings"
@@ -31,17 +30,17 @@ func Faults(before, after string) []string {
 		is   *regexp.Regexp
 	}{{"a piece of code", code}, {"a link", link}, {"a quote", quote}, {"a number", number}} {
 		if which, ok := moved(kind.is.FindAllString(before, -1), kind.is.FindAllString(after, -1)); ok {
-			say(kind.name+" is gone, new or changed", which)
+			say(kind.name+" is gone, new, changed or moved", which)
 		}
 		if kind.is == code || kind.is == link {
 			before, after = kind.is.ReplaceAllString(before, " "), kind.is.ReplaceAllString(after, " ")
 		}
 	}
-	if a, b := len(negation.FindAllString(before, -1)), len(negation.FindAllString(after, -1)); a != b {
-		say(`a word such as "not" is gone or new`, fmt.Sprintf("%d before, %d after", a, b))
+	if which, ok := moved(denied(before), denied(after)); ok {
+		say(`a word such as "not" is gone, new or in another place`, which)
 	}
 	if which, ok := names(before, after); ok {
-		say("a name is gone or new", which)
+		say("a name is gone, new or moved", which)
 	}
 	if a, b := len(strings.Fields(before)), len(strings.Fields(after)); 10*max(a-b, b-a) > a {
 		say("the length changed by more than 10%", fmt.Sprintf("%d words before, %d after", a, b))
@@ -57,24 +56,37 @@ func Faults(before, after string) []string {
 	return found
 }
 
-// moved finds the first thing that one list has more often than the other.
+// moved finds the first place where two lists differ, in what they hold or in its order.
 func moved(a, b []string) (string, bool) {
-	left := map[string]int{}
-	for _, s := range a {
-		left[s]++
-	}
-	for _, s := range b {
-		left[s]--
-	}
-	for _, s := range slices.Sorted(maps.Keys(left)) {
-		if left[s] != 0 {
-			return s, true
+	for i := range max(len(a), len(b)) {
+		if i >= len(a) {
+			return b[i], true
+		}
+		if i >= len(b) || a[i] != b[i] {
+			return a[i], true
 		}
 	}
 	return "", false
 }
 
-// names looks for words with a capital inside a sentence: each has to stay as often as it stood, and no new one may come.
+// denied gives what each word such as "not" belongs to: the next word with a meaning in its sentence, or else the one before.
+func denied(text string) []string {
+	var found []string
+	for _, s := range sentence.Split(text, -1) {
+		for _, at := range negation.FindAllStringIndex(s, -1) {
+			if next := content(s[at[1]:]); len(next) > 0 {
+				found = append(found, "not "+next[0])
+			} else if last := content(s[:at[0]]); len(last) > 0 {
+				found = append(found, last[len(last)-1]+" not")
+			} else {
+				found = append(found, "not")
+			}
+		}
+	}
+	return found
+}
+
+// names looks for words with a capital inside a sentence: each has to stay as often as it stood and in the same order, and no new one may come.
 func names(before, after string) (string, bool) {
 	a, b := tally(before), tally(after)
 	for _, name := range inside(before) {
@@ -87,7 +99,15 @@ func names(before, after string) (string, bool) {
 			return name, true
 		}
 	}
-	return "", false
+	// A word that also stands in small letters is no sure name, so its place says nothing.
+	known := map[string]bool{}
+	for _, name := range inside(before) {
+		known[name] = a[strings.ToLower(name)] == 0
+	}
+	order := func(text string) []string {
+		return slices.DeleteFunc(word.FindAllString(text, -1), func(w string) bool { return !known[w] })
+	}
+	return moved(order(before), order(after))
 }
 
 func tally(text string) map[string]int {

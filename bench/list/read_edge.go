@@ -5,9 +5,12 @@ import (
 	"path/filepath"
 )
 
-// Path is where the maintainer's list stands.
+// Path is where the maintainer's list stands, or one in this folder for somebody without a home.
 func Path() string {
-	home, _ := os.UserHomeDir()
+	home, err := os.UserHomeDir()
+	if err != nil {
+		return "texts.tsv"
+	}
 	return filepath.Join(home, ".local/share/cant/texts.tsv")
 }
 

@@ -23,11 +23,15 @@ type Rewriter func(string) string
 // Range is a number and where it lies in 95 of 100 draws, in points of 100.
 type Range struct{ Value, Low, High float64 }
 
+func (r Range) String() string { return fmt.Sprintf("%5.1f (%.1f to %.1f)", r.Value, r.Low, r.High) }
+
 // Row is what a detector does on some of the texts.
 type Row struct {
 	Name        string
 	People, AI  int
 	Hits, False Range
+	// Even is the hit rate at the limit where the people of all these texts have 1% false alarms, which makes detectors comparable.
+	Even Range
 }
 
 // Verdict says whether the new tool stays, and each reason against it.
@@ -79,6 +83,7 @@ func rows(limit, texts []Text, d Detector, names []string, takes []func(Text) bo
 			}
 		}
 		out[i].Hits = draw(set, some, func(a, b []float64) float64 { return share(some, b, border(set, a), true) })
+		out[i].Even = draw(set, some, func(_, b []float64) float64 { return share(some, b, border(all, b), true) })
 		out[i].False = draw(set, some, func(a, b []float64) float64 { return share(some, b, border(set, a), false) })
 	}
 	return out

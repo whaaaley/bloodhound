@@ -46,7 +46,7 @@ func met(rounds, tool string) []string {
 }
 
 // tell gives what a move says on the screen, and its line in the rounds.
-func tell(tool, module string, v yard.Verdict, when, head, other string, versions int) (said string, columns []string) {
+func tell(tool, module string, v yard.Verdict, when, head, other, measured string, versions int) (said string, columns []string) {
 	word := "out"
 	if v.Kept {
 		word = "kept"
@@ -59,5 +59,5 @@ func tell(tool, module string, v yard.Verdict, when, head, other string, version
 	for _, n := range []float64{v.Gain.Value, v.Gain.Low, v.Gain.High} {
 		columns = append(columns, fmt.Sprintf("%.1f", n))
 	}
-	return said, append(columns, head, other, strings.Join(v.Reasons, "; "))
+	return said, append(columns, head, other, measured, strings.Join(v.Reasons, "; "))
 }

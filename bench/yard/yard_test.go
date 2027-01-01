@@ -170,6 +170,8 @@ func TestFaults(t *testing.T) {
 		"inline code":     {"`run`", "`walk`", "code"},
 		"a not":           {"didn't say", "did say", "not"},
 		"a new not":       {"It was fine", "It was not fine", "not"},
+		"a not elsewhere": {"She didn't say \"never again\" to them", "She did say \"never again\" but not to them", "not"},
+		"names swapped":   {"Ada Brown in May", "Brown Ada in May", "name"},
 		"the length":      {"and we all went home", "and we all went home that night after a long walk through the town together", "length"},
 		"a long dash":     {"end, and", "end \u2013 and", "a letter or sign came in"},
 		"another meaning": {"It was fine in the end, and we all went home.", "Nice weather came over from distant mountains today.", "counterpart"},
@@ -198,5 +200,36 @@ func TestModelsGivesEachModelARowBesideAllPeople(t *testing.T) {
 	got := Models(limit, texts, plain)
 	if len(got) != 2 || got[0].Name != "alpha" || got[1].Name != "beta" || got[0].AI != 100 || got[0].People != 400 {
 		t.Fatalf("got %+v", got)
+	}
+}
+
+func TestANotThatMovesToAnotherClaimIsAFault(t *testing.T) {
+	before := "The committee will approve the permit, but it will not license the quarry."
+	after := "The committee will not approve the permit, but it will license the quarry."
+	if got := strings.Join(Faults(before, after), "\n"); !strings.Contains(got, "not") {
+		t.Fatalf("got %q", got)
+	}
+	if got := Faults("The boat did not come back before noon, so we all went home.", "The boat didn't come back before noon, so we all went home."); len(got) != 0 {
+		t.Fatalf("a shorter not is a fault: %q", got)
+	}
+}
+
+func TestFiguresSwappedAreAFault(t *testing.T) {
+	if got := strings.Join(Faults("Sales rose 12 percent and costs 30 percent.", "Sales rose 30 percent and costs 12 percent."), "\n"); !strings.Contains(got, "number") {
+		t.Fatalf("got %q", got)
+	}
+}
+
+func TestMeasureAlsoGivesHitsAtTheSameFalseAlarms(t *testing.T) {
+	// Every text of tune scores one more than those that set the limit, so everybody is above it.
+	shifted := func(s string) float64 {
+		if strings.Contains(s, "tune boat") {
+			return plain(s) + 1
+		}
+		return plain(s)
+	}
+	all := Measure(limit, tune, shifted)[0]
+	if all.Hits.Value != 100 || math.Abs(all.Even.Value-75) > 0.5 {
+		t.Fatalf("got %+v", all)
 	}
 }

@@ -1,8 +1,11 @@
 package main
 
 import (
+	"crypto/sha256"
+	"fmt"
 	"hash/fnv"
 	"slices"
+	"strings"
 
 	"github.com/whaaaley/cant/bench/list"
 	"github.com/whaaaley/cant/bench/yard"
@@ -27,6 +30,7 @@ func choose(all []list.Text, part string) (limit, texts []list.Text) {
 	return limit, texts
 }
 
+// bodies gives each text once, in the order of their checksums, so that a program learns nothing from where a text stands.
 func bodies(sets ...[]yard.Text) []string {
 	var all []string
 	for _, set := range sets {
@@ -34,8 +38,11 @@ func bodies(sets ...[]yard.Text) []string {
 			all = append(all, t.Body)
 		}
 	}
-	return all
+	slices.SortFunc(all, func(a, b string) int { return strings.Compare(digest(a), digest(b)) })
+	return slices.Compact(all)
 }
+
+func digest(s string) string { return fmt.Sprintf("%x", sha256.Sum256([]byte(s))) }
 
 // after gives the texts as a rewriter leaves them.
 func after(texts []yard.Text, r yard.Rewriter) []yard.Text {

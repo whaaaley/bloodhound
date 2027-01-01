@@ -1,7 +1,6 @@
 package main
 
 import (
-	"crypto/sha256"
 	"errors"
 	"fmt"
 	"os"
@@ -59,9 +58,9 @@ func show(path, part string) error {
 		name  string
 		texts []yard.Text
 	}{{"as written", texts}, {"after recant", rewritten}} {
-		fmt.Printf("%-20s  %6s  %5s  %-22s  %s\n", set.name, "people", "ai", "hits in 100 ai", "false alarms in 100 people")
+		fmt.Printf("%-20s  %6s  %5s  %-22s  %-20s  %s\n", set.name, "people", "ai", "hits in 100 ai", "false alarms in 100", "hits at 1 false alarm in 100 here")
 		for _, row := range append(yard.Measure(limit, set.texts, d), yard.Models(limit, set.texts, d)...) {
-			fmt.Printf("  %-18s  %6d  %5d  %5.1f (%.1f to %.1f)  %5.1f (%.1f to %.1f)\n", row.Name, row.People, row.AI, row.Hits.Value, row.Hits.Low, row.Hits.High, row.False.Value, row.False.Low, row.False.High)
+			fmt.Printf("  %-18s  %6d  %5d  %-22s  %-20s  %s\n", row.Name, row.People, row.AI, row.Hits, row.False, row.Even)
 		}
 	}
 	return nil
@@ -85,5 +84,3 @@ func pairs(path string) error {
 	}
 	return nil
 }
-
-func digest(s string) string { return fmt.Sprintf("%x", sha256.Sum256([]byte(s))) }

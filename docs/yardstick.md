@@ -27,6 +27,8 @@ With each comes its range:
 
 - **Range:** where the number lies in 95 of 100 draws. Whole sources are drawn, in tune and in the half that sets the limit, since texts by one author are alike.
 
+To hold detectors beside each other, the hit rate is also given at the limit where the people of that part have exactly 1% false alarms.
+
 Each is given for all texts and by length: under 150 words, 150 to 299, and 300 or more.
 
 ## When a module of cant stays
@@ -43,7 +45,7 @@ Two more things keep a module from winning by flagging more of everyone:
 
 Fewer AI texts are flagged after it, and the range of the drop lies above 0. Then every single text is compared with its original. One fault is enough to lose:
 
-- A number, name, link, quote, code block or word such as "not" is gone, new or changed.
+- A number, name, link, quote, code block or word such as "not" is gone, new, changed or in another place.
 - The length changed by more than 10%.
 
 A change of meaning or a trick counts too:

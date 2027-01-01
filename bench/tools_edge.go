@@ -18,6 +18,21 @@ func git(project string, args ...string) (string, error) {
 	return strings.TrimSpace(string(out)), nil
 }
 
+// tree gives Git's checksum of a project's modules as they lie in its folder, committed or not.
+func tree(project, temp string) (string, error) {
+	sum := ""
+	for _, args := range [][]string{{"read-tree", "HEAD"}, {"add", "--all", "src/modules"}, {"write-tree", "--prefix=src/modules/"}} {
+		cmd := exec.Command("git", append([]string{"-C", project}, args...)...)
+		cmd.Env = append(os.Environ(), "GIT_INDEX_FILE="+filepath.Join(temp, "index"))
+		out, err := cmd.Output()
+		if err != nil {
+			return "", fmt.Errorf("git %s in %s: %w", args[0], project, err)
+		}
+		sum = strings.TrimSpace(string(out))
+	}
+	return sum, nil
+}
+
 // at puts a project as it was at a commit into a folder below temp, and leaves a folder that is there as it is.
 func at(project, commit, temp string) (string, error) {
 	folder := filepath.Join(temp, filepath.Base(project)+"-"+commit)

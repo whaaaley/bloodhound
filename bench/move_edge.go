@@ -19,20 +19,20 @@ func move(path, module string) error {
 	if err != nil {
 		return err
 	}
-	head, err := git(side, "rev-parse", "--short", "HEAD")
-	if err != nil {
-		return err
-	}
 	rounds := filepath.Join(filepath.Dir(path), "rounds.tsv")
 	commits, err := versions(rounds, other)
 	if err != nil {
 		return err
 	}
-	all, err := against(side, other, head, commits, limit, tune)
+	head, err := git(side, "rev-parse", "--short", "HEAD")
 	if err != nil {
 		return err
 	}
-	said, columns := tell(name(side), module, merge(all, commits), time.Now().Format("2006-01-02 15:04"), head, commits[0], len(commits))
+	measured, all, err := against(side, other, head, commits, limit, tune)
+	if err != nil {
+		return err
+	}
+	said, columns := tell(name(side), module, merge(all, commits), time.Now().Format("2006-01-02 15:04"), head, commits[0], measured, len(commits))
 	fmt.Print(said)
 	return note(rounds, columns...)
 }
@@ -47,28 +47,32 @@ func whose(module string) (side, other string, err error) {
 	return "", "", fmt.Errorf("neither cant nor recant has a module %s", module)
 }
 
-// against gives one verdict for each version of the other tool.
-func against(side, other, head string, commits []string, limit, tune []yard.Text) ([]yard.Verdict, error) {
+// against gives the checksum of the modules it measured, and one verdict for each version of the other tool.
+func against(side, other, head string, commits []string, limit, tune []yard.Text) (string, []yard.Verdict, error) {
 	temp, err := os.MkdirTemp("", "cant-bench-")
 	if err != nil {
-		return nil, err
+		return "", nil, err
 	}
 	defer os.RemoveAll(temp)
+	measured, err := tree(side, temp)
+	if err != nil {
+		return "", nil, err
+	}
 	before, err := at(side, head, temp)
 	if err != nil {
-		return nil, err
+		return "", nil, err
 	}
 	all := make([]yard.Verdict, len(commits))
 	for i, commit := range commits {
 		folder, err := at(other, commit, temp)
 		if err != nil {
-			return nil, err
+			return "", nil, err
 		}
 		if all[i], err = meet(side, before, folder, limit, tune); err != nil {
-			return nil, err
+			return "", nil, err
 		}
 	}
-	return all, nil
+	return measured, all, nil
 }
 
 // meet holds a tool's two versions against one version of the other.

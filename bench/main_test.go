@@ -51,8 +51,8 @@ func TestAgainstAnOlderVersionOnlyAFallCounts(t *testing.T) {
 }
 
 func TestARoundNamesBothCommits(t *testing.T) {
-	_, one := tell("cant", "grams", yard.Verdict{Kept: true}, "2027-01-01 10:00", "c1", "r1", 1)
-	_, two := tell("recant", "tails", yard.Verdict{}, "2027-01-01 11:00", "r2", "c2", 1)
+	_, one := tell("cant", "grams", yard.Verdict{Kept: true}, "2027-01-01 10:00", "c1", "r1", "t1", 1)
+	_, two := tell("recant", "tails", yard.Verdict{}, "2027-01-01 11:00", "r2", "c2", "t2", 1)
 	file := strings.Join(one, "\t") + "\n" + strings.Join(two, "\t") + "\n"
 	if got := strings.Join(met(file, "cant"), " "); got != "c1 c2" {
 		t.Fatalf("cant: %s", got)
@@ -69,5 +69,26 @@ func TestEachTextHasOneAnswer(t *testing.T) {
 	}
 	if _, err := answers[float64]([]string{"a", "b"}, []byte("[1]")); err == nil {
 		t.Fatal("a missing answer was taken")
+	}
+}
+
+func TestTheOrderOfTheTextsTellsNothing(t *testing.T) {
+	var ai, people []yard.Text
+	for i := range 100 {
+		ai = append(ai, yard.Text{AI: true, Body: fmt.Sprintf("machine %d", i)})
+		people = append(people, yard.Text{Body: fmt.Sprintf("person %d", i)})
+	}
+	all := bodies(ai, people, ai)
+	if len(all) != 200 {
+		t.Fatalf("%d texts, want each once", len(all))
+	}
+	first := 0
+	for _, s := range all[:100] {
+		if strings.HasPrefix(s, "machine") {
+			first++
+		}
+	}
+	if first < 35 || first > 65 {
+		t.Fatalf("%d of the first 100 are by AI", first)
 	}
 }
