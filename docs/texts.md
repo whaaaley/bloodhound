@@ -69,7 +69,7 @@ For each mark, the check looks for the limit that parts the two sides best. With
 
 The marks are:
 
-- the number of words
+- the number of words, and of numbers in them
 - headings, list lines, quoted lines, tables and formulas
 - bold, italics, code and links
 - paragraphs and wrapped lines
@@ -79,3 +79,7 @@ The marks are:
 - an end without a period
 
 `scripts/texts counts` prints each mark of each kind in each part, with how far the sides stand apart and how far they may. It shows no text, so it's the way to look at the sealed and the final part.
+
+### What counts as the writer
+
+A mark is what the request or the collection decides: how long a text is, how it's laid out, and how many facts its writer was given. What a writer picks sentence by sentence is no mark, such as words, parentheses, dashes inside a sentence or questions. That is what cant has to find.

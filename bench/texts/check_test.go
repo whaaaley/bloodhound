@@ -100,6 +100,7 @@ func TestCheckRefuses(t *testing.T) {
 		"quoted lines":             {func(m *made) { m.each("tune", func(s string) string { return "> " + s }) }, "tune: quoted lines tell the sides apart"},
 		"italics":                  {func(m *made) { m.each("tune", func(s string) string { return "*So* it was. " + s }) }, "tune: italics tell the sides apart"},
 		"tables and formulas":      {func(m *made) { m.each("tune", func(s string) string { return s + "\n\n| $x$ | 1 |." }) }, "tune: tables and formulas tell the sides apart"},
+		"figures on one side":      {func(m *made) { m.each("tune", func(s string) string { return "In 1997, 30 of 41 left. " + s }) }, "tune: numbers tell the sides apart"},
 		"nothing of its own":       {func(m *made) { m.alike() }, "sealed has no model of its own"},
 		"no kind of its own":       {func(m *made) { m.alike() }, "sealed has no kind of its own"},
 		"a last part like sealed":  {func(m *made) { m.kind("final", "people", 40, "letter"); m.kind("final", "ai", 40, "letter") }, "final has no kind of its own"},
