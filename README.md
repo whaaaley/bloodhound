@@ -90,7 +90,9 @@ bench/
   look_edge.go       prints the numbers of a part, and the pairs
   move.go            words what a move found
   move_edge.go       holds a new version against the last one
+  outside_edge.go    measures a detector that isn't ours
   readers.go         picks the texts that a reader judges
+  table.go           lays the numbers out
   tools_edge.go      starts each version of both
   main_test.go       its tests
   list/              reads the list of texts

@@ -24,12 +24,16 @@ func main() {
 		err = move(*path, args[1])
 	case len(args) == 1 && args[0] == "now":
 		err = show(*path, "tune")
+	case len(args) == 1 && args[0] == "ask":
+		err = ask(*path)
+	case len(args) == 2 && args[0] == "outside":
+		err = outside(*path, args[1])
 	case len(args) == 1 && args[0] == "pairs":
 		err = pairs(*path)
 	case len(args) == 1 && (args[0] == "sealed" || args[0] == "final"):
 		err = look(*path, args[0])
 	default:
-		err = errors.New("usage: go run ./bench [--list <path>] move <module> | now | pairs | sealed | final")
+		err = errors.New("usage: go run ./bench [--list <path>] move <module> | now | pairs | ask | outside <answers> | sealed | final")
 	}
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "bench:", err)

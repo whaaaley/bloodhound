@@ -69,10 +69,7 @@ func totals(path, part string) (string, error) {
 		name  string
 		texts []yard.Text
 	}{{"as written", texts}, {"after recant", rewritten}} {
-		said += fmt.Sprintf("%-20s  %6s  %5s  %-22s  %-20s  %s\n", set.name, "people", "ai", "hits in 100 ai", "false alarms in 100", "hits at 1 false alarm in 100 here")
-		for _, row := range append(yard.Measure(limit, set.texts, d), yard.Models(limit, set.texts, d)...) {
-			said += fmt.Sprintf("  %-18s  %6d  %5d  %-22s  %-20s  %s\n", row.Name, row.People, row.AI, row.Hits, row.False, row.Even)
-		}
+		said += table(set.name, append(yard.Measure(limit, set.texts, d), yard.Models(limit, set.texts, d)...))
 	}
 	return said, nil
 }
