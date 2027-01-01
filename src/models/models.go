@@ -120,6 +120,10 @@ func percents(names []string, shares []float64) []Sure {
 		all[i].Percent++
 	}
 	slices.SortStableFunc(all, func(a, b Sure) int { return b.Percent - a.Percent })
+	// A score proves nothing, so one answer is always left open.
+	if all[0].Percent == 100 {
+		all[0].Percent, all[1].Percent = 99, 1
+	}
 	return all
 }
 

@@ -1,6 +1,6 @@
 # Models
 
-Bloodhound names every model it knows with how sure it is, people among them. The surest stands first, and all together are 100%.
+Bloodhound names every model it knows with how sure it is, people among them. The surest stands first, and all together are 100%. None is ever surer than 99%.
 
 ```
 4.812  letter.md
@@ -42,7 +42,7 @@ Sureness is counted by what bloodhound says, not by who wrote the text: of all a
 | Claude | 20 | 85.1% | 80.0% |
 | Gemini | 6 | 81.3% | 66.7% |
 | GPT | 93 | 89.6% | 96.8% |
-| people | 947 | 98.4% | 99.3% |
+| people | 947 | 97.7% | 99.3% |
 
 Six answers are too few to say how sure Gemini's really are.
 

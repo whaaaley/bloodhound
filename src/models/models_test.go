@@ -55,3 +55,12 @@ func TestAnEmptyTextGetsNoList(t *testing.T) {
 		t.Errorf("an empty text was written by %v", guesses)
 	}
 }
+
+func TestNothingIsEverCertain(t *testing.T) {
+	for _, shares := range [][]float64{{1, 0, 0}, {0.996, 0.003, 0.001}, {0.999999, 0.000001, 0}} {
+		got := percents([]string{"people", "a", "b"}, shares)
+		if got[0] != (Sure{"people", 99}) || got[1].Percent != 1 || got[2].Percent != 0 {
+			t.Errorf("%v became %v", shares, got)
+		}
+	}
+}
