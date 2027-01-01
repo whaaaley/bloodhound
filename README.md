@@ -2,7 +2,7 @@
 
 **Measures how much a text reads like an AI wrote it.**
 
-Bloodhound gives each text one score. It asks no model, sends no text anywhere, and gives the same text the same score.
+Bloodhound gives each text one score, and names the models that may have written it, each with how sure it is. It asks no model, sends no text anywhere, and gives the same text the same answer.
 
 ## Quick start
 
@@ -34,17 +34,24 @@ NAME
     bloodhound - measures how much a text reads like an AI wrote it
 
 SYNOPSIS
-    bloodhound <file>...
-    bloodhound -
+    bloodhound [--json] <file>...
+    bloodhound [--json] -
     bloodhound --version
     bloodhound help
 
 DESCRIPTION
-    Each file gets one line: its score, higher for an AI's text, and
-    its name. A - reads standard input. No model is asked, no text
-    leaves the computer, and the same text gives the same score.
+    Each file gets its score, higher for an AI's text, and its name.
+    Below stands every model, people among them, with how sure
+    bloodhound is that it wrote the text. Together they are 100%.
+
+    A - reads standard input. No model is asked, no text leaves the
+    computer, and the same text gives the same answer.
 
 OPTIONS
+    --json
+        Print a list for programs: file, score, and the models, each
+        with how sure it is from 0 to 1.
+
     --version, -v
         Print the version bloodhound was built at, such as v0.1.4, or
         (devel) for a build outside a release.
@@ -60,6 +67,8 @@ EXIT STATUS
 ## What it does
 
 Bloodhound first gives a text one plain look: straight quotes, and no badges, tags or link targets. Then it runs each module that is on over the whole text, and adds up what they say. [Modules](docs/modules.md) says what a module is, and when it stays.
+
+It then names every model it knows, with how sure it is. [Models](docs/models.md) says how it gets there.
 
 A score is no proof of who wrote a text. It says how much the text reads like the AI texts that bloodhound was measured on.
 
@@ -78,6 +87,7 @@ main.go              entry point
 src/
   cli/               the command, its usage page and its exit codes
   clean/             gives every text the same plain look first
+  models/            which model wrote it, and how sure that is
   modules/           one algorithm in each folder
     modules.go       the list of those that are on
     grams/           words, signs and neighboring pairs, weighed by who writes them

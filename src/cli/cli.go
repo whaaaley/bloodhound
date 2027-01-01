@@ -12,17 +12,24 @@ const page = `NAME
     bloodhound - measures how much a text reads like an AI wrote it
 
 SYNOPSIS
-    bloodhound <file>...
-    bloodhound -
+    bloodhound [--json] <file>...
+    bloodhound [--json] -
     bloodhound --version
     bloodhound help
 
 DESCRIPTION
-    Each file gets one line: its score, higher for an AI's text, and
-    its name. A - reads standard input. No model is asked, no text
-    leaves the computer, and the same text gives the same score.
+    Each file gets its score, higher for an AI's text, and its name.
+    Below stands every model, people among them, with how sure
+    bloodhound is that it wrote the text. Together they are 100%.
+
+    A - reads standard input. No model is asked, no text leaves the
+    computer, and the same text gives the same answer.
 
 OPTIONS
+    --json
+        Print a list for programs: file, score, and the models, each
+        with how sure it is from 0 to 1.
+
     --version, -v
         Print the version bloodhound was built at, such as v0.1.4, or
         (devel) for a build outside a release.

@@ -2,6 +2,7 @@ package cli
 
 import (
 	"bytes"
+	"encoding/json"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -15,21 +16,52 @@ func run(stdin string, args ...string) (code int, out, problem string) {
 	return code, stdout.String(), stderr.String()
 }
 
-func TestEachTextGetsALine(t *testing.T) {
+func letter(t *testing.T) string {
+	t.Helper()
 	file := filepath.Join(t.TempDir(), "letter.md")
 	if err := os.WriteFile(file, []byte("Dear Fern, the boat is fixed.\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
+	return file
+}
+
+func TestEachTextGetsItsScoreAndItsModels(t *testing.T) {
+	file := letter(t)
 	code, out, problem := run("Hello.", file, "-")
-	line := `-?\d+\.\d{3}  `
-	if want := regexp.MustCompile("^" + line + regexp.QuoteMeta(file) + "\n" + line + "-\n$"); code != 0 || !want.MatchString(out) {
+	part := func(name string) string {
+		return `-?\d+\.\d{3}  ` + regexp.QuoteMeta(name) + `\n( {4}[ \d]{2}\d%  [a-z0-9.-]+\n){14}`
+	}
+	if want := regexp.MustCompile("^" + part(file) + part("-") + "$"); code != 0 || !want.MatchString(out) {
 		t.Errorf("exit %d, printed %q and %q, not %s", code, out, problem, want)
+	}
+}
+
+func TestJSONHoldsAListForEachText(t *testing.T) {
+	file := letter(t)
+	code, out, problem := run("", "--json", file, "-")
+	var got []struct {
+		File   string
+		Score  float64
+		Models []struct {
+			Model string
+			Sure  float64
+		}
+	}
+	if err := json.Unmarshal([]byte(out), &got); err != nil || code != 0 || len(got) != 2 {
+		t.Fatalf("exit %d, %v, printed %q and %q", code, err, out, problem)
+	}
+	if got[0].File != file || len(got[0].Models) != 14 || got[0].Models[0].Sure <= 0 {
+		t.Errorf("the letter: %+v", got[0])
+	}
+	if got[1].File != "-" || got[1].Models == nil || len(got[1].Models) != 0 {
+		t.Errorf("the empty text: %+v", got[1])
 	}
 }
 
 func TestWhatCannotBeMeasuredSaysWhy(t *testing.T) {
 	for _, test := range []struct{ name, arg, want string }{
 		{"no file", "", "bloodhound: no file named\nnext: run bloodhound <file>"},
+		{"no file beside --json", "--json", "bloodhound: no file named"},
 		{"a file that isn't there", "missing.md", "missing.md"},
 	} {
 		t.Run(test.name, func(t *testing.T) {
