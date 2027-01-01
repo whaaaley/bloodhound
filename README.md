@@ -97,6 +97,8 @@ src/
 bench/
   main.go            measures bloodhound
   answers.go         pairs each text with its answer
+  guess.go           counts how often the right model was named
+  guess_edge.go      prints it
   load.go            picks the texts of a part
   load_edge.go       reads them and runs bloodhound over them
   look_edge.go       prints the numbers of a part
@@ -105,7 +107,8 @@ bench/
   outside_edge.go    measures a detector that isn't ours
   table.go           lays the numbers out
   tools_edge.go      starts each version
-  main_test.go       its tests
+  guess_test.go      tests the count
+  main_test.go       tests the rest
   learn/             finds the weights of a module in the build texts
   list/              reads the list of texts
   score/             gives many texts their score at once
