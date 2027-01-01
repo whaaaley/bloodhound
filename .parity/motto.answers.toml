@@ -1,4 +1,10 @@
 [files]
+[files.".canon-shared/owner.toml"]
+
+[[files.".canon-shared/owner.toml".file]]
+why = "owner.toml leaves every public project; standards checks for the name itself."
+verdict = "project"
+behavior = "which shared rule files the project holds"
 [files.".canon/scripts.toml"]
 
 [[files.".canon/scripts.toml".3d0798663095]]
@@ -7,30 +13,20 @@ verdict = "project"
 behavior = "Canon would look at every file below scripts/."
 [files.".github/workflows/check.yaml"]
 
-[[files.".github/workflows/check.yaml".3a7898d7cca8]]
-why = "The repository is private: one Linux job saves its few free minutes, its GitHub page has no badges, and it starts at the newest tools."
-verdict = "project"
-behavior = "Each push would use three times the minutes, and fail on a page nobody can see."
-
 [[files.".github/workflows/check.yaml".41961ae60981]]
-why = "The repository is private: one Linux job saves its few free minutes, its GitHub page has no badges, and it starts at the newest tools."
+why = "A new project starts at the newest release of each tool, and motto moves its pins with its own next release."
 verdict = "project"
-behavior = "Each push would use three times the minutes, and fail on a page nobody can see."
+behavior = "which released version of the tool checks or releases the project"
 
-[[files.".github/workflows/check.yaml".577e4a30bf69]]
-why = "The repository is private: one Linux job saves its few free minutes, its GitHub page has no badges, and it starts at the newest tools."
+[[files.".github/workflows/check.yaml".7148626719b1]]
+why = "The comment names the project the checks belong to."
 verdict = "project"
-behavior = "Each push would use three times the minutes, and fail on a page nobody can see."
+behavior = "none, the comment names this project"
 
 [[files.".github/workflows/check.yaml".e507cf1d7994]]
-why = "The repository is private: one Linux job saves its few free minutes, its GitHub page has no badges, and it starts at the newest tools."
+why = "A new project starts at the newest release of each tool, and motto moves its pins with its own next release."
 verdict = "project"
-behavior = "Each push would use three times the minutes, and fail on a page nobody can see."
-
-[[files.".github/workflows/check.yaml".eb2f0af2c4a3]]
-why = "The repository is private: one Linux job saves its few free minutes, its GitHub page has no badges, and it starts at the newest tools."
-verdict = "project"
-behavior = "Each push would use three times the minutes, and fail on a page nobody can see."
+behavior = "which released version of the tool checks or releases the project"
 [files.".github/workflows/release.yaml"]
 
 [[files.".github/workflows/release.yaml".33d07fa5be6c]]
@@ -49,12 +45,6 @@ behavior = "Git would offer private research for a commit."
 why = "A new project starts at the newest release of each tool, and motto moves its pins with its own next release."
 verdict = "project"
 behavior = "The hook would check with an older motto."
-[files.LICENSE]
-
-[[files.LICENSE.file]]
-why = "The repository is private and nobody else gets the code."
-verdict = "project"
-behavior = "The code would be offered under MIT."
 [files."countersign.toml"]
 
 [[files."countersign.toml".file]]
@@ -63,17 +53,12 @@ verdict = "project"
 behavior = "Files would be locked that nobody asked to lock."
 [files."scripts/check"]
 
-[[files."scripts/check".7e400bf05d64]]
-why = "The comment names the project, there are no charts yet, and a private repository has no public page to check."
-verdict = "project"
-behavior = "The checks would fail on charts and badges that do not exist."
-
-[[files."scripts/check".b02de6d042fd]]
-why = "The comment names the project, there are no charts yet, and a private repository has no public page to check."
-verdict = "project"
-behavior = "The checks would fail on charts and badges that do not exist."
-
 [[files."scripts/check".ce86b6a613fc]]
-why = "The comment names the project, there are no charts yet, and a private repository has no public page to check."
+why = "The comment names the project the checks belong to."
 verdict = "project"
-behavior = "The checks would fail on charts and badges that do not exist."
+behavior = "none, the comment names this project"
+
+[[files."scripts/check".f3740fcd94bc]]
+why = "A new project starts at the newest release of each tool, and motto moves its pins with its own next release."
+verdict = "project"
+behavior = "which released version of the tool checks or releases the project"

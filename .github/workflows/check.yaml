@@ -54,6 +54,13 @@ jobs:
             "$RUNNER_TEMP/motto" --file "$RUNNER_TEMP/message"
           done
 
+      # The repository's own GitHub page holds its description, website, topics and badges, read with the job's token.
+      - name: GitHub page
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/check github
+
       - name: Lint
         if: ${{ !cancelled() }}
         run: scripts/check lint
@@ -64,7 +71,30 @@ jobs:
           GOBIN="$RUNNER_TEMP" go install github.com/whaaaley/canon@v0.11.6
           PATH="$RUNNER_TEMP:$PATH" scripts/check decisions
 
-      # One Linux job runs the tests too, since a private repository has few free minutes. Lint type-checks the other systems.
+  # Bloodhound builds and runs on Linux, macOS and Windows, so vet and the tests run on each.
+  test:
+    name: Test (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    steps:
+      - name: Clone repository
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+
+      - name: Vet
+        run: go vet ./...
+
       - name: Test
         if: ${{ !cancelled() }}
+        shell: bash
         run: scripts/check test
