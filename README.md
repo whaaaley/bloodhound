@@ -186,62 +186,66 @@ No sign decides alone, and some surprise: a long dash speaks for a person.
 
 ### Texts found
 
-<img src="assets/results-found.svg" width="100%" alt="LLM texts found by bloodhound, slop-lint, prosode-slop, lmscan, proseguard and ZipPy">
+<img src="assets/results-found.svg" width="100%" alt="LLM texts found by bloodhound and sixteen other detectors, blind">
 
-Each detector read the same 1,745 texts by LLMs and 1,064 by people. Each got the limit at which 1 in 100 of those people is flagged.
-Bloodhound then finds 94.8 of 100 LLM texts.
+**Bloodhound finds 91.6 of 100 LLM texts, and the next best 14.7.** Each detector gets the limit at which 1 in 100 people is flagged.
 
-It learned from none of these texts, but from others by mostly the same models, and these helped decide which of its parts stayed. The other tools never had that help. A blind test, on texts that helped with nothing, comes next and replaces these numbers.
+The test was blind. It ran once, on January 1, 2027, over 714 texts by LLMs and 1,054 by people. Nobody had opened them, and they neither taught bloodhound nor helped choose its parts. The same models wrote other texts that it learned from, though, and the other detectors never had that help.
+
+At the limit it comes with, it found 90.9 and flagged 0.9 of 100 people. Two things to know:
+
+- **Short texts** are harder: under 150 words it flagged 3.6 of 100 people.
+- **Models from 2023** slip through: it found none of 15 texts by GPT-3.5 and Claude 1.
 
 ### Kinds of text
 
-At the limits bloodhound comes with, over 2,965 texts by people and 1,745 by LLMs:
+In the same blind test, at the limits bloodhound comes with:
 
 | Of 100 | LLM texts found | People flagged | Found, one limit | Flagged, one limit |
 | --- | ---: | ---: | ---: | ---: |
-| docs | 97.5 | 0.7 | 96.7 | 0.6 |
-| posts | 97.1 | 1.3 | 97.1 | 1.2 |
-| articles | 85.9 | 1.0 | 91.4 | 2.2 |
-| papers | 91.3 | 0.9 | 79.8 | 0.2 |
-| stories | 94.5 | 0.8 | 94.5 | 0.8 |
-| all of them | 95.5 | 1.0 | 95.1 | 1.0 |
+| docs | 92.4 | 1.3 | 89.7 | 0.9 |
+| posts | 98.5 | 2.1 | 98.0 | 1.8 |
+| articles | 91.4 | 0.5 | 91.4 | 0.5 |
+| papers | 92.5 | 2.0 | 69.8 | 0.7 |
+| stories | 89.1 | 0.0 | 87.3 | 0.0 |
+| all of them | 93.4 | 1.3 | 88.9 | 0.9 |
 
-The last two columns show what one limit for every kind would do. Found is better higher, and flagged lower.
+Here the kind was told. The last two columns show what one limit for every kind would do. Found is better higher, and flagged lower. Left alone, bloodhound sees the kind right 91 times in 100.
 
 ### Phrases
 
-The list met the same texts as the kinds above, and was counted from none of them:
+Counted in the blind test too:
 
 | | By LLMs | By people |
 | --- | ---: | ---: |
-| Phrases named in 1,000 words | 3.15 | 0.41 |
-| Of 100 texts, with at least one | 50.6 | 10.6 |
+| Phrases named in 1,000 words | 3.04 | 0.45 |
+| Of 100 texts, with at least one | 48.9 | 9.2 |
 
-LLMs used 154 of the 165 phrases more often than people there too, and 142 at least twice as often. One phrase proves nothing: about 1 in 10 texts by people has one.
+Of the 165 phrases 147 came up. LLMs used 127 of them more often than people, and 117 at least twice as often. One phrase proves nothing: about 1 in 10 texts by people has one.
 
 ### Models named
 
 <img src="assets/results-model.svg" width="100%" alt="How often bloodhound names each of thirteen models right">
 
-Thirteen models, small and large, each wrote on 76 topics that bloodhound learned nothing from. A blind guess at the model is right 7 times in 100.
+Thirteen models, small and large, in the blind test. A blind guess at the model is right 7 times in 100.
 
-| Of 100 texts by | Found | Model named | Maker named |
-| --- | ---: | ---: | ---: |
-| Claude Haiku 5.5 | 100.0 | 63.2 | 94.7 |
-| Claude Sonnet 5.5 | 97.4 | 38.2 | 89.5 |
-| Claude Sonnet 5.6 | 88.2 | 27.6 | 72.4 |
-| Claude Opus 5.5 | 90.8 | 26.3 | 77.6 |
-| Claude Opus 5.6 | 90.8 | 35.5 | 84.2 |
-| Claude Fable 5.2 | 88.2 | 42.1 | 82.9 |
-| Gemini 4 Hydrogen | 88.2 | 32.9 | 68.4 |
-| Gemini 4 Neon | 94.7 | 39.5 | 85.5 |
-| Gemini Helium | 96.1 | 48.7 | 80.3 |
-| GPT-6 Luna | 98.7 | 76.3 | 90.8 |
-| GPT-6.1 Terra | 98.7 | 69.7 | 92.1 |
-| GPT-6.2 Sol | 98.7 | 81.6 | 92.1 |
-| GPT-6.3 Astra | 88.2 | 81.6 | 85.5 |
+| Of 100 texts by | Texts | Found | Model named | Maker named |
+| --- | ---: | ---: | ---: | ---: |
+| Claude Haiku 5.5 | 48 | 100.0 | 58.3 | 89.6 |
+| Claude Sonnet 5.5 | 33 | 93.9 | 21.2 | 84.8 |
+| Claude Sonnet 5.6 | 33 | 93.9 | 33.3 | 78.8 |
+| Claude Opus 5.5 | 32 | 87.5 | 25.0 | 59.4 |
+| Claude Opus 5.6 | 105 | 89.5 | 39.0 | 79.0 |
+| Claude Fable 5.2 | 81 | 86.4 | 35.8 | 77.8 |
+| Gemini 4 Hydrogen | 33 | 87.9 | 42.4 | 78.8 |
+| Gemini 4 Neon | 33 | 90.9 | 33.3 | 90.9 |
+| Gemini Helium | 35 | 94.3 | 54.3 | 91.4 |
+| GPT-6 Luna | 37 | 100.0 | 83.8 | 100.0 |
+| GPT-6.1 Terra | 38 | 100.0 | 65.8 | 92.1 |
+| GPT-6.2 Sol | 207 | 99.5 | 80.7 | 96.6 |
+| GPT-6.3 Astra | 32 | 84.4 | 81.2 | 87.5 |
 
-Found counts at the limit where 1 in 100 people is flagged. Higher is better in every column. [Models](docs/models.md) says how sure the answers are.
+Higher is better in every column. With 32 texts, one text is 3 points. Haiku's row comes from a second blind set, which was kept for it. [Models](docs/models.md) says how sure the answers are.
 
 ### Time
 
@@ -277,23 +281,41 @@ They stay private: many belong to other people, and a detector can't learn by he
 
 ## Compared with others
 
-All of these run on your computer and ask no model:
+All of these run on your computer, and each read the same blind texts:
 
 ```
-              Version  Made to                       Found  Ranks right  Names the model  Names phrases
-Bloodhound             tell who wrote a text          94.8         99.6  yes              yes
-slop-lint     0.10.3   find worn-out phrases           5.9         48.3  no               yes
-prosode-slop  0.1.1    find worn-out phrases           3.1         57.0  no               yes
-lmscan        0.6.1    tell who wrote a text           0.3         48.2  yes              no
-proseguard    0.0.1    find worn-out phrases           0.2         46.1  no               yes
-ZipPy         37fe2b2  tell who wrote a text           0.0         36.7  no               no
+                 Version         Popular             Found  Ranks right
+Bloodhound                                            91.6         98.6
+ReMoDetect       82bd1c9         1,949 downloads      14.7         68.3
+Fakespot         f9cdb14         32,259 downloads     13.7         67.4
+SlopTotal        b1b45bd         381 stars            11.6         71.7
+Desklib          1.01            131,097 downloads     8.7         69.9
+TMR              0ceddea         5,327 downloads       7.7         49.3
+prosode-slop     0.1.1           1 star                4.6         60.7
+Open-Detector    Nov 12, 2026    264 stars             2.0         53.7
+SuperAnnotate    bd9e8d7         1,122 downloads       1.8         73.8
+Fast-DetectGPT   in SlopTotal    452 stars             0.7         44.0
+slop-lint        0.10.3          2 stars               0.7         46.7
+OpenAI detector  6cba99c         148,457 downloads     0.6         37.0
+Lynote analyzer  9ba7260         713 stars             0.4         50.4
+lmscan           0.6.1           39 stars              0.3         49.8
+ZipPy            37fe2b2         299 stars             0.3         38.7
+Binoculars       in SlopTotal    454 stars             0.0         50.7
+proseguard       0.0.1           0 stars               0.0         45.4
 ```
 
+- **Popular:** stars on GitHub, or downloads in a month on Hugging Face, on January 1, 2027.
 - **Found:** LLM texts flagged, of 100, where 1 in 100 people is flagged too. Higher is better.
 - **Ranks right:** of 100 pairs, one text by an LLM and one by a person, how often the LLM's gets the higher score. 50 is a coin toss.
 
-Choose [slop-lint](https://github.com/eric-sabe/slop-lint), [prosode-slop](https://github.com/jordan-gibbs/prosode-slop) or [proseguard](https://github.com/racetozero/proseguard) for rules on style that people wrote by hand. Bloodhound names only phrases it counted.
-[lmscan](https://github.com/stef41/lmscan) explains its verdict sign by sign. [ZipPy](https://github.com/thinkst/zippy) is from 2023 and takes other LLM texts to compare with.
+Some were made for something else:
+
+- SlopTotal runs Binoculars and Fast-DetectGPT with small GPT-2 models. The originals need much larger ones, weren't tried, and may do better.
+- Open-Detector is for academic papers, and OpenAI's detector for GPT-2.
+- slop-lint, prosode-slop and proseguard look for worn-out phrases by rules people wrote.
+- Lynote's website is another program than its small analyzer, which ran here.
+
+[Prior art](docs/prior-art.md#measured-beside-it) links to each. GPTZero, Originality and Turnitin work only online, so no text was sent to them.
 
 ## Project structure
 

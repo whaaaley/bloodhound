@@ -53,3 +53,11 @@ These are older than any LLM detector:
 - [ZipPy](https://github.com/thinkst/zippy) compresses a text beside LLM texts, and looks how small it gets. That may become a module.
 
 - [People who frequently use ChatGPT](https://arxiv.org/abs/2501.15654) tell its articles from people's almost without error. So there is something to find.
+
+## Measured beside it
+
+Bloodhound's [comparison](../README.md#compared-with-others) ran each of these on the same texts:
+
+- **Models that learned the difference:** [Desklib](https://huggingface.co/desklib/ai-text-detector-v1.01), [Fakespot](https://huggingface.co/fakespot-ai/roberta-base-ai-text-detection-v1), [OpenAI's detector](https://huggingface.co/openai-community/roberta-base-openai-detector), [Open-Detector](https://github.com/Imalwayshere/Open-Detector), [ReMoDetect](https://huggingface.co/hyunseoki/ReMoDetect-deberta), [SuperAnnotate](https://huggingface.co/SuperAnnotate/ai-detector-low-fpr) and [TMR](https://huggingface.co/Oxidane/tmr-ai-text-detector).
+- **How much a text surprises a model:** [Binoculars](https://github.com/ahans30/Binoculars) and [Fast-DetectGPT](https://github.com/baoguangsheng/fast-detect-gpt), as [SlopTotal](https://github.com/pablocaeg/sloptotal) runs them.
+- **Counting signs:** [lmscan](https://github.com/stef41/lmscan), the [Lynote analyzer](https://github.com/lynote-ai/ai-text-detector), [proseguard](https://github.com/racetozero/proseguard), [prosode-slop](https://github.com/jordan-gibbs/prosode-slop), [slop-lint](https://github.com/eric-sabe/slop-lint) and [ZipPy](https://github.com/thinkst/zippy).

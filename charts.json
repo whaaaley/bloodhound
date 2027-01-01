@@ -8,12 +8,23 @@
       "date": "2027-01-01",
       "computer": "Core i7-8700K, linux amd64",
       "rows": [
-        {"name": "bloodhound", "value": 95, "ours": true},
-        {"name": "slop-lint", "version": "0.10.3", "value": 6},
-        {"name": "prosode-slop", "version": "0.1.1", "value": 3},
+        {"name": "bloodhound", "value": 92, "ours": true},
+        {"name": "ReMoDetect", "version": "82bd1c9", "value": 15},
+        {"name": "Fakespot", "version": "f9cdb14", "value": 14},
+        {"name": "SlopTotal", "version": "b1b45bd", "value": 12},
+        {"name": "Desklib", "version": "1.01", "value": 9},
+        {"name": "TMR", "version": "0ceddea", "value": 8},
+        {"name": "prosode-slop", "version": "0.1.1", "value": 5},
+        {"name": "Open-Detector", "value": 2},
+        {"name": "SuperAnnotate", "version": "bd9e8d7", "value": 2},
+        {"name": "Fast-DetectGPT", "value": 1},
+        {"name": "slop-lint", "version": "0.10.3", "value": 1},
+        {"name": "OpenAI detector", "version": "6cba99c", "value": 1},
+        {"name": "Lynote analyzer", "version": "9ba7260", "value": 0},
         {"name": "lmscan", "version": "0.6.1", "value": 0},
-        {"name": "proseguard", "version": "0.0.1", "value": 0},
-        {"name": "ZipPy", "version": "37fe2b2", "value": 0}
+        {"name": "ZipPy", "version": "37fe2b2", "value": 0},
+        {"name": "Binoculars", "value": 0},
+        {"name": "proseguard", "version": "0.0.1", "value": 0}
       ]
     },
 
@@ -27,29 +38,29 @@
         {
           "title": "Claude",
           "rows": [
-            {"name": "Claude Haiku 5.5", "value": 63, "ours": true},
-            {"name": "Claude Sonnet 5.5", "value": 38, "ours": true},
-            {"name": "Claude Sonnet 5.6", "value": 28, "ours": true},
-            {"name": "Claude Opus 5.5", "value": 26, "ours": true},
-            {"name": "Claude Opus 5.6", "value": 36, "ours": true},
-            {"name": "Claude Fable 5.2", "value": 42, "ours": true}
+            {"name": "Claude Haiku 5.5", "value": 58, "ours": true},
+            {"name": "Claude Sonnet 5.5", "value": 21, "ours": true},
+            {"name": "Claude Sonnet 5.6", "value": 33, "ours": true},
+            {"name": "Claude Opus 5.5", "value": 25, "ours": true},
+            {"name": "Claude Opus 5.6", "value": 39, "ours": true},
+            {"name": "Claude Fable 5.2", "value": 36, "ours": true}
           ]
         },
         {
           "title": "Gemini",
           "rows": [
-            {"name": "Gemini 4 Hydrogen", "value": 33, "ours": true},
-            {"name": "Gemini 4 Neon", "value": 40, "ours": true},
-            {"name": "Gemini Helium", "value": 49, "ours": true}
+            {"name": "Gemini 4 Hydrogen", "value": 42, "ours": true},
+            {"name": "Gemini 4 Neon", "value": 33, "ours": true},
+            {"name": "Gemini Helium", "value": 54, "ours": true}
           ]
         },
         {
           "title": "GPT",
           "rows": [
-            {"name": "GPT-6 Luna", "value": 76, "ours": true},
-            {"name": "GPT-6.1 Terra", "value": 70, "ours": true},
-            {"name": "GPT-6.2 Sol", "value": 82, "ours": true},
-            {"name": "GPT-6.3 Astra", "value": 82, "ours": true}
+            {"name": "GPT-6 Luna", "value": 84, "ours": true},
+            {"name": "GPT-6.1 Terra", "value": 66, "ours": true},
+            {"name": "GPT-6.2 Sol", "value": 81, "ours": true},
+            {"name": "GPT-6.3 Astra", "value": 81, "ours": true}
           ]
         }
       ]

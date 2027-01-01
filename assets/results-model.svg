@@ -1,46 +1,46 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="410" role="img" aria-label="The very model named, of 100: Claude: Claude Haiku 5.5 63, Claude Sonnet 5.5 38, Claude Sonnet 5.6 28, Claude Opus 5.5 26, Claude Opus 5.6 36, Claude Fable 5.2 42; Gemini: Gemini 4 Hydrogen 33, Gemini 4 Neon 40, Gemini Helium 49; GPT: GPT-6 Luna 76, GPT-6.1 Terra 70, GPT-6.2 Sol 82, GPT-6.3 Astra 82">
+<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="410" role="img" aria-label="The very model named, of 100: Claude: Claude Haiku 5.5 58, Claude Sonnet 5.5 21, Claude Sonnet 5.6 33, Claude Opus 5.5 25, Claude Opus 5.6 39, Claude Fable 5.2 36; Gemini: Gemini 4 Hydrogen 42, Gemini 4 Neon 33, Gemini Helium 54; GPT: GPT-6 Luna 84, GPT-6.1 Terra 66, GPT-6.2 Sol 81, GPT-6.3 Astra 81">
 <style>.label, .value, .title, .group { font: 13px ui-sans-serif, system-ui, sans-serif; fill: #6e7781 } .title { font-size: 14px; font-weight: 600 } .group { font-weight: 600 } .value { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px } .theirs { fill: #8c959f; fill-opacity: 0.6 } .ours { fill: #2f81f7 }</style>
 <text x="0" y="16" class="title">The very model named, of 100</text>
 <text x="0" y="40" class="group">Claude</text>
 <text x="0" y="64" class="label">Claude Haiku 5.5</text>
-<text x="100%" y="64" text-anchor="end" class="value">63</text>
+<text x="100%" y="64" text-anchor="end" class="value">58</text>
 <text x="0" y="86" class="label">Claude Sonnet 5.5</text>
-<text x="100%" y="86" text-anchor="end" class="value">38</text>
+<text x="100%" y="86" text-anchor="end" class="value">21</text>
 <text x="0" y="108" class="label">Claude Sonnet 5.6</text>
-<text x="100%" y="108" text-anchor="end" class="value">28</text>
+<text x="100%" y="108" text-anchor="end" class="value">33</text>
 <text x="0" y="130" class="label">Claude Opus 5.5</text>
-<text x="100%" y="130" text-anchor="end" class="value">26</text>
+<text x="100%" y="130" text-anchor="end" class="value">25</text>
 <text x="0" y="152" class="label">Claude Opus 5.6</text>
-<text x="100%" y="152" text-anchor="end" class="value">36</text>
+<text x="100%" y="152" text-anchor="end" class="value">39</text>
 <text x="0" y="174" class="label">Claude Fable 5.2</text>
-<text x="100%" y="174" text-anchor="end" class="value">42</text>
+<text x="100%" y="174" text-anchor="end" class="value">36</text>
 <text x="0" y="210" class="group">Gemini</text>
 <text x="0" y="234" class="label">Gemini 4 Hydrogen</text>
-<text x="100%" y="234" text-anchor="end" class="value">33</text>
+<text x="100%" y="234" text-anchor="end" class="value">42</text>
 <text x="0" y="256" class="label">Gemini 4 Neon</text>
-<text x="100%" y="256" text-anchor="end" class="value">40</text>
+<text x="100%" y="256" text-anchor="end" class="value">33</text>
 <text x="0" y="278" class="label">Gemini Helium</text>
-<text x="100%" y="278" text-anchor="end" class="value">49</text>
+<text x="100%" y="278" text-anchor="end" class="value">54</text>
 <text x="0" y="314" class="group">GPT</text>
 <text x="0" y="338" class="label">GPT-6 Luna</text>
-<text x="100%" y="338" text-anchor="end" class="value">76</text>
+<text x="100%" y="338" text-anchor="end" class="value">84</text>
 <text x="0" y="360" class="label">GPT-6.1 Terra</text>
-<text x="100%" y="360" text-anchor="end" class="value">70</text>
+<text x="100%" y="360" text-anchor="end" class="value">66</text>
 <text x="0" y="382" class="label">GPT-6.2 Sol</text>
-<text x="100%" y="382" text-anchor="end" class="value">82</text>
+<text x="100%" y="382" text-anchor="end" class="value">81</text>
 <text x="0" y="404" class="label">GPT-6.3 Astra</text>
-<text x="100%" y="404" text-anchor="end" class="value">82</text>
+<text x="100%" y="404" text-anchor="end" class="value">81</text>
 <rect x="139" y="53" height="14" rx="3" class="ours" style="width:calc(100.000% - 166.00px)"/>
-<rect x="139" y="75" height="14" rx="3" class="ours" style="width:calc(60.317% - 100.13px)"/>
-<rect x="139" y="97" height="14" rx="3" class="ours" style="width:calc(44.444% - 73.78px)"/>
-<rect x="139" y="119" height="14" rx="3" class="ours" style="width:calc(41.270% - 68.51px)"/>
-<rect x="139" y="141" height="14" rx="3" class="ours" style="width:calc(57.143% - 94.86px)"/>
-<rect x="139" y="163" height="14" rx="3" class="ours" style="width:calc(66.667% - 110.67px)"/>
-<rect x="139" y="223" height="14" rx="3" class="ours" style="width:calc(67.347% - 111.80px)"/>
-<rect x="139" y="245" height="14" rx="3" class="ours" style="width:calc(81.633% - 135.51px)"/>
+<rect x="139" y="75" height="14" rx="3" class="ours" style="width:calc(36.207% - 60.10px)"/>
+<rect x="139" y="97" height="14" rx="3" class="ours" style="width:calc(56.897% - 94.45px)"/>
+<rect x="139" y="119" height="14" rx="3" class="ours" style="width:calc(43.103% - 71.55px)"/>
+<rect x="139" y="141" height="14" rx="3" class="ours" style="width:calc(67.241% - 111.62px)"/>
+<rect x="139" y="163" height="14" rx="3" class="ours" style="width:calc(62.069% - 103.03px)"/>
+<rect x="139" y="223" height="14" rx="3" class="ours" style="width:calc(77.778% - 129.11px)"/>
+<rect x="139" y="245" height="14" rx="3" class="ours" style="width:calc(61.111% - 101.44px)"/>
 <rect x="139" y="267" height="14" rx="3" class="ours" style="width:calc(100.000% - 166.00px)"/>
-<rect x="139" y="327" height="14" rx="3" class="ours" style="width:calc(92.683% - 153.85px)"/>
-<rect x="139" y="349" height="14" rx="3" class="ours" style="width:calc(85.366% - 141.71px)"/>
-<rect x="139" y="371" height="14" rx="3" class="ours" style="width:calc(100.000% - 166.00px)"/>
-<rect x="139" y="393" height="14" rx="3" class="ours" style="width:calc(100.000% - 166.00px)"/>
+<rect x="139" y="327" height="14" rx="3" class="ours" style="width:calc(100.000% - 166.00px)"/>
+<rect x="139" y="349" height="14" rx="3" class="ours" style="width:calc(78.571% - 130.43px)"/>
+<rect x="139" y="371" height="14" rx="3" class="ours" style="width:calc(96.429% - 160.07px)"/>
+<rect x="139" y="393" height="14" rx="3" class="ours" style="width:calc(96.429% - 160.07px)"/>
 </svg>
