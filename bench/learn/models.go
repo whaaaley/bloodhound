@@ -10,8 +10,8 @@ import (
 
 	"github.com/whaaaley/bloodhound/bench/list"
 	"github.com/whaaaley/bloodhound/src/clean"
+	"github.com/whaaaley/bloodhound/src/kinds"
 	"github.com/whaaaley/bloodhound/src/models"
-	"github.com/whaaaley/bloodhound/src/modules"
 	"github.com/whaaaley/bloodhound/src/read"
 )
 
@@ -48,7 +48,8 @@ func tell(suite []list.Written, held []text) (head, pieces string, err error) {
 func share(texts []text) (slope, start float64) {
 	scores, most := make([]float64, len(texts)), 0.0
 	for i, t := range texts {
-		scores[i] = modules.Score(read.Read(t.body))
+		one := read.Read(t.body)
+		scores[i] = kinds.Score(one, kinds.Guess(one))
 		most = max(most, math.Abs(scores[i]))
 	}
 	examples := make([]example, len(texts))
@@ -84,7 +85,7 @@ func separate(texts []list.Written) (head, pieces string) {
 	in := map[string]int{}
 	for _, t := range texts {
 		names = append(names, t.Model)
-		for _, kind := range kinds(t.Body) {
+		for _, kind := range marked(t.Body) {
 			slices.Sort(kind)
 			for _, piece := range slices.Compact(kind) {
 				in[piece]++

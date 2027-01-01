@@ -14,6 +14,8 @@ It prints how many texts each part holds. For a set that gives its sides away, i
 ~/.local/share/bloodhound/
   texts.tsv     the list, one line for each text
   texts/        the texts of build and tune
+  suite/        what each of thirteen models wrote on the same topics
+  limits/       more texts by people, in a folder for each kind
 ~/.local/share/bloodhound-sealed/
                 the texts of the sealed part
 ~/.local/share/bloodhound-final/
@@ -29,7 +31,19 @@ It prints how many texts each part holds. For a set that gives its sides away, i
 - **sealed:** what nobody reads. It is counted every fifth round, and takes out what was learned by heart.
 - **final:** what is counted once, at the very end.
 
-The sealed and the final part each have one model and one kind of text that stand nowhere else.
+### More texts by people
+
+Each text in `limits/` has one role, and no part of the list holds its source:
+
+- A third teaches the modules what people write in each kind.
+- A third sets the limit of each kind, with the half of build that no module learned from.
+- A third only measures, in `go run ./bench kinds`.
+
+All pages of one project and all reports of one writer have the same role.
+
+### What stands nowhere else
+
+The sealed and the final part each have one model and one kind of text that the other parts of the list lack.
 
 ## The list
 

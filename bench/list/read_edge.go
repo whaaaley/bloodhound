@@ -36,8 +36,13 @@ func Read(path string, text Text) (string, error) {
 }
 
 // Suite reads what each model wrote, from suite/<model>/<topic>.txt beside the list.
-func Suite(path string) ([]Written, error) {
-	files, err := filepath.Glob(filepath.Join(filepath.Dir(path), "suite", "*", "*.txt"))
+func Suite(path string) ([]Written, error) { return written(path, "suite") }
+
+// Limits reads the people's texts that set the limits alone, from limits/<kind>/<topic>.txt beside the list.
+func Limits(path string) ([]Written, error) { return written(path, "limits") }
+
+func written(path, set string) ([]Written, error) {
+	files, err := filepath.Glob(filepath.Join(filepath.Dir(path), set, "*", "*.txt"))
 	if err != nil {
 		return nil, err
 	}

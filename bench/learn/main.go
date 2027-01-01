@@ -1,68 +1,51 @@
-// Learn writes the weights of a module from the half of build that modules learn from: go run ./bench/learn grams|letters|rhythm. For models it learns from the suite, and the other half of build says how sure a score is.
+// Learn writes the weights that bloodhound starts with: go run ./bench/learn grams|letters|rhythm|kinds|models. The modules come first, then the kinds, whose limits lie on what the modules say, then the models.
 package main
 
 import (
 	"log"
 	"os"
-	"slices"
 
 	"github.com/whaaaley/bloodhound/bench/list"
-	"github.com/whaaaley/bloodhound/src/clean"
 )
+
+// ways gives the files that each run writes.
+var ways = map[string]func(set) (map[string]string, error){
+	"grams":   module("grams", func(texts []text) string { return weigh(texts, words, 1) }),
+	"letters": module("letters", func(texts []text) string { return weigh(texts, runs, 0.4) }),
+	"rhythm":  module("rhythm", beat),
+	"kinds": func(s set) (map[string]string, error) {
+		return map[string]string{"src/kinds/weights.tsv": sortOut(s.learns, s.others)}, nil
+	},
+	"models": func(s set) (map[string]string, error) {
+		head, pieces, err := tell(s.suite, s.texts)
+		return map[string]string{"src/models/models.tsv": head, "src/models/weights.tsv": pieces}, err
+	},
+	"pack": func(set) (map[string]string, error) { return nil, nil },
+}
+
+func module(name string, way func([]text) string) func(set) (map[string]string, error) {
+	return func(s set) (map[string]string, error) {
+		return map[string]string{"src/modules/" + name + "/weights.tsv": way(s.texts)}, nil
+	}
+}
 
 func main() {
 	log.SetFlags(0)
 	log.SetPrefix("learn: ")
-	ways := map[string]func([]text) string{
-		"grams":   func(texts []text) string { return weigh(texts, words, 1) },
-		"letters": func(texts []text) string { return weigh(texts, runs, 0.4) },
-		"rhythm":  beat,
+	if len(os.Args) != 2 || ways[os.Args[1]] == nil {
+		log.Fatal("usage: go run ./bench/learn grams|letters|rhythm|kinds|models|pack")
 	}
-	if len(os.Args) == 2 && os.Args[1] == "pack" {
-		if err := write(); err != nil {
-			log.Fatal(err)
-		}
-		return
-	}
-	if len(os.Args) != 2 || ways[os.Args[1]] == nil && os.Args[1] != "models" {
-		log.Fatal("usage: go run ./bench/learn grams|letters|rhythm|models|pack")
-	}
-	named := os.Args[1] == "models"
-	all, err := list.Load(list.Path())
-	if err != nil {
-		log.Fatal(err)
-	}
-	var texts []text
-	for _, t := range all {
-		if !takes(t, named) {
-			continue
-		}
-		body, err := list.Read(list.Path(), t)
+	check := func(err error) {
 		if err != nil {
 			log.Fatal(err)
 		}
-		texts = append(texts, text{clean.Text(body), t.Side == "llm", 1})
 	}
-	suite, err := list.Suite(list.Path())
-	if err != nil {
-		log.Fatal(err)
+	build, people, suite, err := files(list.Path())
+	check(err)
+	learned, err := ways[os.Args[1]](gather(build, people, suite, os.Args[1] == "models"))
+	check(err)
+	for path, file := range learned {
+		check(os.WriteFile(path, []byte(file), 0o644))
 	}
-	files := map[string]string{}
-	if named {
-		if files["src/models/models.tsv"], files["src/models/weights.tsv"], err = tell(suite, texts); err != nil {
-			log.Fatal(err)
-		}
-	} else {
-		suite = slices.DeleteFunc(suite, func(t list.Written) bool { return list.Measures(t.Topic) })
-		texts = append(texts, beside(suite, texts)...)
-		files["src/modules/"+os.Args[1]+"/weights.tsv"] = ways[os.Args[1]](texts)
-	}
-	for path, file := range files {
-		if err := os.WriteFile(path, []byte(file), 0o644); err != nil {
-			log.Fatal(err)
-		}
-	}
-	if err := write(); err != nil {
-		log.Fatal(err)
-	}
+	check(write())
 }

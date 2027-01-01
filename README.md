@@ -27,15 +27,15 @@ Nobody has been there. GPT-6.3 Astra wrote it, and bloodhound learned nothing fr
 
 ```
 $ bloodhound examples/rope.txt
-7.755  examples/rope.txt
++6.246  posts  examples/rope.txt
      92%  gpt-6.3-astra
-      7%  gpt-6.2-sol
-      1%  people
-      0%  claude-haiku-5-5
+      6%  gpt-6.2-sol
+      1%  claude-haiku-5-5
+      1%  claude-opus-5-5
     ...
 ```
 
-The first number is the score. Above 3.591 a text reads like an LLM's, and only about 1 in 100 texts by people gets there. Below it stands who may have written the text, each with how sure bloodhound is.
+The first number is the score. Above 0 a text reads like an LLM's, and only about 1 in 100 texts by people gets there. Behind it stands the kind of text, and below it who may have written it, each with how sure bloodhound is.
 
 It takes about 3 milliseconds, on your own computer. No model is asked, and no text is sent anywhere.
 
@@ -67,6 +67,12 @@ For a program or an agent, `--json` prints the same as a list, and many files at
 bloodhound --json docs/*.md
 ```
 
+People write docs in another way than stories, so each kind of text has a limit of its own. Bloodhound sees by itself what a text is. To say it yourself, name `docs`, `posts`, `articles`, `papers` or `stories`:
+
+```sh
+bloodhound --kind docs README.md
+```
+
 ## Background
 
 A bloodhound follows a scent a person can't smell. Every writer leaves one, an LLM too: in its words, its letters and the rhythm of its sentences.
@@ -80,13 +86,14 @@ NAME
     bloodhound - measures how much a text reads like an LLM wrote it
 
 SYNOPSIS
-    bloodhound [--json] <file>...
-    bloodhound [--json] -
+    bloodhound [--json] [--kind <kind>] <file>...
+    bloodhound [--json] [--kind <kind>] -
     bloodhound --version
     bloodhound help
 
 DESCRIPTION
-    Each file gets its score, higher for an LLM's text, and its name.
+    Each file gets its score, its kind and its name. Above 0 a text
+    reads like an LLM's, and about 1 in 100 texts by people gets there.
     Below stands every model, people among them, with how sure
     bloodhound is that it wrote the text. Together they are 100%.
 
@@ -95,8 +102,13 @@ DESCRIPTION
 
 OPTIONS
     --json
-        Print a list for programs: file, score, and the models, each
-        with how sure it is from 0 to 1.
+        Print a list for programs: file, kind, score, and the models,
+        each with how sure it is from 0 to 1.
+
+    --kind docs|posts|articles|papers|stories
+        Measure the files as this kind of text. People write docs in
+        another way than stories, so each kind has a limit of its own.
+        Without it, bloodhound goes by what each text looks like.
 
     --version, -v
         Print the version bloodhound was built at, such as v0.1.4, or
@@ -116,10 +128,10 @@ Bloodhound gives each text a score, and names every model it knows with how sure
 
 What it can't do:
 
-- **Prove anything.** About 1 in 100 texts by people is flagged, and about 8 in 100 by an LLM are not. Never judge a person by a score.
+- **Prove anything.** About 1 in 100 texts by people is flagged, and about 5 in 100 by an LLM are not. Never judge a person by a score.
 - **Name a model it never read.** It knows thirteen by OpenAI, Anthropic and Google. A text by another goes to whichever writes most like it.
 - **Tell close relatives apart.** The maker is right far more often than the model, above all for Claude.
-- **Read every language.** It learned from English alone: news, stories, answers, questions, abstracts and READMEs.
+- **Read every language.** It learned from English alone: news, stories, forum posts, abstracts, READMEs and technical docs.
 - **See through a rewrite.** Texts that a person or a tool changed afterwards weren't measured, and neither were people who write in a second language.
 
 ## How it works
@@ -131,8 +143,9 @@ Bloodhound holds no language model. It holds a long list of small signs, each wi
    - `grams`: each word and sign, and each pair of neighbors.
    - `letters`: each run of two to four letters.
    - `rhythm`: how long and how uneven the sentences are, how many different words there are, and how often each sign stands.
-3. **Add up.** Each sign speaks for an LLM or for a person, a little or a lot. The sum is the score.
-4. **Name the model.** A second list says how much each sign speaks for each model. The sums become shares, which together are 100%.
+3. **Add up.** Each sign speaks for an LLM or for a person, a little or a lot. Bloodhound adds them all.
+4. **Compare.** From headings, code, quotes, "I", "you" and a few more it sees what kind of text this is. The score is how far the sum lies above the limit of that kind.
+5. **Name the model.** A second list says how much each sign speaks for each model. The sums become shares, which together are 100%.
 
 Some signs, as it learned them:
 
@@ -145,7 +158,7 @@ No sign decides alone, and some surprise: a long dash speaks for a person.
 
 **Who set the weights?** People chose the kinds of signs. The weights were learned: a program read thousands of texts whose writer is known, and moved each weight until the two sides came apart. This is logistic regression, an old and simple kind of machine learning.
 
-**Who set the limit?** Other texts by people did. It stands where 1 in 100 of them lies above.
+**Who set the limits?** Other texts by people did. The limit of a kind stands where 1 in 100 of its texts lies above.
 
 [Modules](docs/modules.md) says when a module stays, and [Prior art](docs/prior-art.md) names the papers and projects these ideas came from.
 
@@ -155,32 +168,47 @@ No sign decides alone, and some surprise: a long dash speaks for a person.
 
 <img src="assets/results-found.svg" width="100%" alt="LLM texts found by bloodhound, slop-lint, prosode-slop, lmscan, proseguard and ZipPy">
 
-Each detector read the same 1,580 texts by LLMs and 1,008 by people. Each got the limit at which 1 in 100 of those people is flagged.
-Bloodhound then finds 94.6 of 100 LLM texts. At its own limit, set on other texts, it finds 92.0, and flags 0.7 of 100 people.
+Each detector read the same 1,745 texts by LLMs and 1,064 by people. Each got the limit at which 1 in 100 of those people is flagged.
+Bloodhound then finds 94.8 of 100 LLM texts.
 
 It learned from none of these texts, but from others by mostly the same models, and these helped decide which of its parts stayed. The other tools never had that help. A blind test, on texts that helped with nothing, comes next and replaces these numbers.
+
+### Kinds of text
+
+At the limits bloodhound comes with, over 2,965 texts by people and 1,745 by LLMs:
+
+| Of 100 | LLM texts found | People flagged | Found, one limit | Flagged, one limit |
+| --- | ---: | ---: | ---: | ---: |
+| docs | 97.5 | 0.7 | 96.7 | 0.6 |
+| posts | 97.1 | 1.3 | 97.1 | 1.2 |
+| articles | 85.9 | 1.0 | 91.4 | 2.2 |
+| papers | 91.3 | 0.9 | 79.8 | 0.2 |
+| stories | 94.5 | 0.8 | 94.5 | 0.8 |
+| all of them | 95.5 | 1.0 | 95.1 | 1.0 |
+
+The last two columns show what one limit for every kind would do. Found is better higher, and flagged lower.
 
 ### Models named
 
 <img src="assets/results-model.svg" width="100%" alt="How often bloodhound names each of thirteen models right">
 
-Thirteen models, small and large, each wrote on 69 topics that bloodhound learned nothing from. A blind guess at the model is right 7 times in 100.
+Thirteen models, small and large, each wrote on 76 topics that bloodhound learned nothing from. A blind guess at the model is right 7 times in 100.
 
 | Of 100 texts by | Found | Model named | Maker named |
 | --- | ---: | ---: | ---: |
-| Claude Haiku 5.5 | 100.0 | 63.8 | 94.2 |
-| Claude Sonnet 5.5 | 98.6 | 40.6 | 91.3 |
-| Claude Sonnet 5.6 | 88.4 | 30.4 | 76.8 |
-| Claude Opus 5.5 | 91.3 | 27.5 | 78.3 |
-| Claude Opus 5.6 | 98.6 | 42.0 | 92.8 |
-| Claude Fable 5.2 | 88.4 | 42.0 | 84.1 |
-| Gemini 4 Hydrogen | 85.5 | 46.4 | 72.5 |
-| Gemini 4 Neon | 92.8 | 36.2 | 87.0 |
-| Gemini Helium | 91.3 | 49.3 | 79.7 |
-| GPT-6 Luna | 98.6 | 75.4 | 89.9 |
-| GPT-6.1 Terra | 98.6 | 71.0 | 92.8 |
-| GPT-6.2 Sol | 100.0 | 84.1 | 97.1 |
-| GPT-6.3 Astra | 92.8 | 87.0 | 94.2 |
+| Claude Haiku 5.5 | 100.0 | 63.2 | 94.7 |
+| Claude Sonnet 5.5 | 97.4 | 38.2 | 89.5 |
+| Claude Sonnet 5.6 | 88.2 | 27.6 | 72.4 |
+| Claude Opus 5.5 | 90.8 | 26.3 | 77.6 |
+| Claude Opus 5.6 | 90.8 | 35.5 | 84.2 |
+| Claude Fable 5.2 | 88.2 | 42.1 | 82.9 |
+| Gemini 4 Hydrogen | 88.2 | 32.9 | 68.4 |
+| Gemini 4 Neon | 94.7 | 39.5 | 85.5 |
+| Gemini Helium | 96.1 | 48.7 | 80.3 |
+| GPT-6 Luna | 98.7 | 76.3 | 90.8 |
+| GPT-6.1 Terra | 98.7 | 69.7 | 92.1 |
+| GPT-6.2 Sol | 98.7 | 81.6 | 92.1 |
+| GPT-6.3 Astra | 88.2 | 81.6 | 85.5 |
 
 Found counts at the limit where 1 in 100 people is flagged. Higher is better in every column. [Models](docs/models.md) says how sure the answers are.
 
@@ -222,12 +250,12 @@ All of these run on your computer and ask no model:
 
 ```
               Version  Made to                       Found  Ranks right  Names the model
-Bloodhound             tell who wrote a text          94.6         99.6  yes
-slop-lint     0.10.3   find worn-out phrases           6.5         48.2  no
-prosode-slop  0.1.1    find worn-out phrases           3.2         57.6  no
-lmscan        0.6.1    tell who wrote a text           0.3         49.1  yes
-proseguard    0.0.1    find worn-out phrases           0.3         46.4  no
-ZipPy         37fe2b2  tell who wrote a text           0.0         36.0  no
+Bloodhound             tell who wrote a text          94.8         99.6  yes
+slop-lint     0.10.3   find worn-out phrases           5.9         48.3  no
+prosode-slop  0.1.1    find worn-out phrases           3.1         57.0  no
+lmscan        0.6.1    tell who wrote a text           0.3         48.2  yes
+proseguard    0.0.1    find worn-out phrases           0.2         46.1  no
+ZipPy         37fe2b2  tell who wrote a text           0.0         36.7  no
 ```
 
 - **Found:** LLM texts flagged, of 100, where 1 in 100 people is flagged too. Higher is better.
@@ -243,6 +271,7 @@ main.go               entry point
 src/
   cli/                the command, its usage page and its exit codes
   clean/              gives every text the same plain look first
+  kinds/              what kind of text one is, and the limit of each
   models/             which model wrote it, and how sure that is
   modules/            one algorithm in each folder
     modules.go        the list of those that are on
@@ -255,6 +284,8 @@ bench/
   answers.go          pairs each text with its answer
   guess.go            counts how often the right model was named
   guess_edge.go       prints it
+  kinds.go            counts hits and false alarms for each kind of text
+  kinds_edge.go       prints it
   load.go             picks the texts of a part
   load_edge.go        reads them and runs bloodhound over them
   look_edge.go        prints the numbers of a part

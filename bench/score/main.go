@@ -8,7 +8,7 @@ import (
 	"runtime"
 	"sync"
 
-	"github.com/whaaaley/bloodhound/src/modules"
+	"github.com/whaaaley/bloodhound/src/kinds"
 	"github.com/whaaaley/bloodhound/src/read"
 )
 
@@ -26,7 +26,8 @@ func main() {
 	for w := range workers {
 		all.Go(func() {
 			for i := w; i < len(texts); i += workers {
-				out[i] = modules.Score(read.Read(texts[i]))
+				text := read.Read(texts[i])
+				out[i] = kinds.Score(text, kinds.Guess(text))
 			}
 		})
 	}

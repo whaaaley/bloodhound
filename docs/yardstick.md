@@ -6,6 +6,7 @@ The yardstick says whether a module stays. It runs old against new, on the texts
 go run ./bench move <module>  # one module, with it against without it
 go run ./bench now            # bloodhound as it is, on tune
 go run ./bench suite          # the thirteen models, on topics never learned from
+go run ./bench kinds          # each kind of text, by its own limit and by one for all
 go run ./bench guess          # which model wrote it, on topics never learned from
 go run ./bench ask            # the texts as JSON, for another detector
 go run ./bench outside <file> # that detector's numbers, from its scores
@@ -17,7 +18,9 @@ Each `move` adds a line to `~/.local/share/bloodhound/rounds.tsv`, and each look
 
 ## The limit
 
-A text is flagged when its score is above the limit. The limit is the lowest one at which no more than 1 in 100 people's texts is flagged. Today it is 3.591, and every table ends with it.
+A text is flagged when its score is above the limit. The limit is the lowest one at which no more than 1 in 100 people's texts is flagged.
+
+The yardstick sets a limit anew for each version, so that two can be compared. What bloodhound itself goes by stands in `src/kinds/weights.tsv`, one for each kind.
 
 It comes from one half of build, split by source. Modules learn from the other half, since a module knows the texts it learned from too well to set a limit on them.
 

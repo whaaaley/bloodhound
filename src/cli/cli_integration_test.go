@@ -29,7 +29,7 @@ func TestEachTextGetsItsScoreAndItsModels(t *testing.T) {
 	file := letter(t)
 	code, out, problem := run("Hello.", file, "-")
 	part := func(name string) string {
-		return `-?\d+\.\d{3}  ` + regexp.QuoteMeta(name) + `\n( {4}[ \d]{2}\d%  [a-z0-9.-]+\n){14}`
+		return `[+-]\d+\.\d{3}  (docs|posts|articles|papers|stories)  ` + regexp.QuoteMeta(name) + `\n( {4}[ \d]{2}\d%  [a-z0-9.-]+\n){14}`
 	}
 	if want := regexp.MustCompile("^" + part(file) + part("-") + "$"); code != 0 || !want.MatchString(out) {
 		t.Errorf("exit %d, printed %q and %q, not %s", code, out, problem, want)
@@ -77,10 +77,34 @@ func TestJSONHoldsAListForEachText(t *testing.T) {
 	}
 }
 
+func TestEachTextIsScoredByItsKind(t *testing.T) {
+	type said struct {
+		Kind  string
+		Score float64
+	}
+	ask := func(args ...string) said {
+		code, out, problem := run("The server reads its settings from one file. Each line holds a key and a value.\n", append([]string{"--json"}, args...)...)
+		var got []said
+		if err := json.Unmarshal([]byte(out), &got); err != nil || code != 0 || len(got) != 1 {
+			t.Fatalf("exit %d, %v, printed %q and %q", code, err, out, problem)
+		}
+		return got[0]
+	}
+	docs, stories := ask("--kind", "docs", "-"), ask("--kind", "stories", "-")
+	if docs.Kind != "docs" || stories.Kind != "stories" || docs.Score == stories.Score {
+		t.Errorf("as docs %+v, as stories %+v", docs, stories)
+	}
+	if found := ask("-"); found.Kind == "" {
+		t.Errorf("no kind was found: %+v", found)
+	}
+}
+
 func TestWhatCannotBeMeasuredSaysWhy(t *testing.T) {
 	for _, test := range []struct{ name, arg, want string }{
 		{"no file", "", "bloodhound: no file named\nnext: run bloodhound <file>"},
 		{"no file beside --json", "--json", "bloodhound: no file named"},
+		{"a kind that isn't known", "--kind poems letter.md", "bloodhound: no kind is called poems\nnext: name docs, posts, articles, papers or stories"},
+		{"no kind after --kind", "--kind", "bloodhound: --kind needs a name\nnext: name docs, posts, articles, papers or stories"},
 		{"a file that isn't there", "missing.md", "missing.md"},
 	} {
 		t.Run(test.name, func(t *testing.T) {

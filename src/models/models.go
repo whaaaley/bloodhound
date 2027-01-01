@@ -10,7 +10,6 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/whaaaley/bloodhound/src/modules"
 	"github.com/whaaaley/bloodhound/src/read"
 )
 
@@ -36,13 +35,13 @@ var file string
 
 var head = sync.OnceValue(func() Head { return Parse(file) })
 
-// Guess gives every model and people, the surest first, 100% together. A text without a word gets none.
-func Guess(text read.Text) []Sure {
+// Guess takes the score of a text and gives every model and people, the surest first, 100% together. A text without a word gets none.
+func Guess(text read.Text, score float64) []Sure {
 	if strings.TrimSpace(text.Plain) == "" {
 		return nil
 	}
 	h := head()
-	llm := 1 / (1 + math.Exp(-h.Slope*modules.Score(text)-h.Start))
+	llm := 1 / (1 + math.Exp(-h.Slope*score-h.Start))
 	speaks := slices.Clone(h.Starts)
 	for i := range speaks {
 		speaks[i] += text.Words.Speaks[i] + text.Runs.Speaks[i]

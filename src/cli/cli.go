@@ -5,19 +5,23 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"slices"
+
+	"github.com/whaaaley/bloodhound/src/kinds"
 )
 
 const page = `NAME
     bloodhound - measures how much a text reads like an LLM wrote it
 
 SYNOPSIS
-    bloodhound [--json] <file>...
-    bloodhound [--json] -
+    bloodhound [--json] [--kind <kind>] <file>...
+    bloodhound [--json] [--kind <kind>] -
     bloodhound --version
     bloodhound help
 
 DESCRIPTION
-    Each file gets its score, higher for an LLM's text, and its name.
+    Each file gets its score, its kind and its name. Above 0 a text
+    reads like an LLM's, and about 1 in 100 texts by people gets there.
     Below stands every model, people among them, with how sure
     bloodhound is that it wrote the text. Together they are 100%.
 
@@ -26,8 +30,13 @@ DESCRIPTION
 
 OPTIONS
     --json
-        Print a list for programs: file, score, and the models, each
-        with how sure it is from 0 to 1.
+        Print a list for programs: file, kind, score, and the models,
+        each with how sure it is from 0 to 1.
+
+    --kind docs|posts|articles|papers|stories
+        Measure the files as this kind of text. People write docs in
+        another way than stories, so each kind has a limit of its own.
+        Without it, bloodhound goes by what each text looks like.
 
     --version, -v
         Print the version bloodhound was built at, such as v0.1.4, or
@@ -55,14 +64,25 @@ func Run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		fmt.Fprintln(stdout, "bloodhound", version())
 		return 0
 	}
-	list := len(args) > 0 && args[0] == "--json"
-	if list {
-		args = args[1:]
+	list, kind := false, ""
+	for len(args) > 0 && (args[0] == "--json" || args[0] == "--kind") {
+		if args[0] == "--json" {
+			list, args = true, args[1:]
+			continue
+		}
+		const names = "name docs, posts, articles, papers or stories"
+		if len(args) == 1 {
+			return stop("--kind needs a name", names)
+		}
+		if kind = args[1]; !slices.Contains(kinds.Names, kind) {
+			return stop("no kind is called "+kind, names)
+		}
+		args = args[2:]
 	}
 	if len(args) == 0 {
 		return stop("no file named", "run bloodhound <file>, or bloodhound help for the full usage")
 	}
-	answers, err := askAll(args, stdin)
+	answers, err := askAll(args, kind, stdin)
 	if !list {
 		for _, a := range answers {
 			fmt.Fprint(stdout, a)

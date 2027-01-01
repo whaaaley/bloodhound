@@ -12,7 +12,7 @@ const text = "The boat is fixed, and it floats well. Fern painted the hull on Su
 func TestAllTogetherAreAHundred(t *testing.T) {
 	for _, text := range []string{text, "Hello.", text + "\n\n# Boat\n\n- **One** — two\n"} {
 		sum := 0
-		for _, guess := range Guess(read.Read(text)) {
+		for _, guess := range Guess(read.Read(text), 3) {
 			sum += guess.Percent
 		}
 		if sum != 100 {
@@ -22,7 +22,7 @@ func TestAllTogetherAreAHundred(t *testing.T) {
 }
 
 func TestTheSurestStandsFirst(t *testing.T) {
-	guesses := Guess(read.Read(text))
+	guesses := Guess(read.Read(text), 3)
 	if !slices.IsSortedFunc(guesses, func(a, b Sure) int { return b.Percent - a.Percent }) {
 		t.Errorf("out of order: %v", guesses)
 	}
@@ -30,7 +30,7 @@ func TestTheSurestStandsFirst(t *testing.T) {
 
 func TestEveryModelAndPeopleStandOnce(t *testing.T) {
 	seen := map[string]int{}
-	for _, guess := range Guess(read.Read(text)) {
+	for _, guess := range Guess(read.Read(text), 3) {
 		seen[guess.Model]++
 	}
 	for _, name := range []string{"people", "claude-opus-5-6", "gpt-6.2-sol", "gemini-4-neon"} {
@@ -44,16 +44,16 @@ func TestEveryModelAndPeopleStandOnce(t *testing.T) {
 }
 
 func TestTheSameTextGivesTheSameList(t *testing.T) {
-	first := Guess(read.Read(text))
+	first := Guess(read.Read(text), 3)
 	for range 20 {
-		if again := Guess(read.Read(text)); !slices.Equal(first, again) {
+		if again := Guess(read.Read(text), 3); !slices.Equal(first, again) {
 			t.Fatalf("first %v, then %v", first, again)
 		}
 	}
 }
 
 func TestAnEmptyTextGetsNoList(t *testing.T) {
-	if guesses := Guess(read.Read(" \n")); len(guesses) != 0 {
+	if guesses := Guess(read.Read(" \n"), 3); len(guesses) != 0 {
 		t.Errorf("an empty text was written by %v", guesses)
 	}
 }

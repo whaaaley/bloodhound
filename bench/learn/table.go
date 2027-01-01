@@ -46,8 +46,8 @@ func (t table) speak(text string) []float64 {
 	return speaks
 }
 
-// kinds gives the words, signs and pairs of a text, and its runs of letters, each with the mark of its kind.
-func kinds(text string) [][]string {
+// marked gives the words, signs and pairs of a text, and its runs of letters, each with the mark of its kind.
+func marked(text string) [][]string {
 	kinds := [][]string{words(text), runs(text)}
 	for kind, mark := range []string{wordMark, runMark} {
 		for i, piece := range kinds[kind] {
@@ -65,7 +65,7 @@ const (
 // both weighs the pieces of a text. Each kind has the length 1.
 func both(text string, rare func(string) float64) map[string]float64 {
 	values := map[string]float64{}
-	for _, pieces := range kinds(text) {
+	for _, pieces := range marked(text) {
 		maps.Copy(values, weighed(pieces, rare))
 	}
 	return values
