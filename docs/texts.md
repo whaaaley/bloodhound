@@ -63,18 +63,19 @@ A file or a part is refused too:
 
 ### When two sides differ
 
-Nothing but the writer may tell the two sides of a part apart. A mark is something one can count without reading, such as the length or a part of the format.
+Nothing but the writer may tell the two sides of a part apart, nor those of one kind in it. A mark is something one can count without reading, such as the length or a part of the format.
 
 For each mark, the check looks for the limit that parts the two sides best. With none, people and AI would stand on both sides of it in the same shares. The check refuses a mark whose shares differ by more than 10 points and what chance gives for that many texts.
 
 The marks are:
 
 - the number of words
-- headings, list lines, bold, code and links
+- headings, list lines, quoted lines, tables and formulas
+- bold, italics, code and links
 - paragraphs and wrapped lines
 - British spellings
 - spaces before a comma or period, and doubled spaces
 - curly quotes and double dashes
 - an end without a period
 
-`scripts/texts counts` prints each mark of each part, with how far the sides stand apart and how far they may. It shows no text, so it's the way to look at the sealed and the final part.
+`scripts/texts counts` prints each mark of each kind in each part, with how far the sides stand apart and how far they may. It shows no text, so it's the way to look at the sealed and the final part.

@@ -3,6 +3,7 @@ package main
 import (
 	"crypto/sha256"
 	"fmt"
+	"maps"
 	"slices"
 	"strings"
 )
@@ -117,7 +118,45 @@ func compare(part string, list []Text, bodies []string) []string {
 			found = append(found, fmt.Sprintf("%s: %s the sides apart, by %.0f points", part, m.name, 100*by))
 		}
 	}
+	for _, g := range groups(part, list, bodies) {
+		for _, m := range marks {
+			if by := apart(counts(g.people, m), counts(g.ai, m)); by > allowed(len(g.people), len(g.ai)) {
+				found = append(found, fmt.Sprintf("%s, %s: %s the sides apart, by %.0f points", part, g.kind, m.name, 100*by))
+			}
+		}
+	}
 	return found
+}
+
+// group is the texts of one kind in one part, by side.
+type group struct {
+	kind       string
+	people, ai []string
+}
+
+// groups sorts one part by kind, and leaves out a kind that one side lacks.
+func groups(part string, list []Text, bodies []string) []group {
+	by := map[string]*group{}
+	for i, text := range list {
+		if text.Part != part {
+			continue
+		}
+		if by[text.Kind] == nil {
+			by[text.Kind] = &group{kind: text.Kind}
+		}
+		if text.Side == "ai" {
+			by[text.Kind].ai = append(by[text.Kind].ai, bodies[i])
+		} else {
+			by[text.Kind].people = append(by[text.Kind].people, bodies[i])
+		}
+	}
+	var sorted []group
+	for _, kind := range slices.Sorted(maps.Keys(by)) {
+		if g := by[kind]; len(g.people) > 0 && len(g.ai) > 0 {
+			sorted = append(sorted, *g)
+		}
+	}
+	return sorted
 }
 
 func counts(bodies []string, m mark) []int {
@@ -163,20 +202,15 @@ func few(list []Text, least map[string]int) []string {
 	return found
 }
 
-// table has a line for each mark of each part: how far it tells the sides apart, and how far it may.
+// table has a line for each mark of each kind in each part: how far it tells the sides apart, and how far it may.
 func table(list []Text, bodies []string) []string {
 	var lines []string
 	for _, part := range parts {
-		said := map[string][]string{}
-		for i, text := range list {
-			if text.Part == part {
-				said[text.Side] = append(said[text.Side], bodies[i])
+		for _, g := range groups(part, list, bodies) {
+			for _, m := range marks {
+				name := m.name[:strings.LastIndex(m.name, " ")]
+				lines = append(lines, fmt.Sprintf("%-14s  %-38s  %3.0f of %3.0f points", part+", "+g.kind, name, 100*apart(counts(g.people, m), counts(g.ai, m)), 100*allowed(len(g.people), len(g.ai))))
 			}
-		}
-		people, ai := said["people"], said["ai"]
-		for _, m := range marks {
-			name := m.name[:strings.LastIndex(m.name, " ")]
-			lines = append(lines, fmt.Sprintf("%-6s  %-38s  %3.0f of %3.0f points", part, name, 100*apart(counts(people, m), counts(ai, m)), 100*allowed(len(people), len(ai))))
 		}
 	}
 	return lines

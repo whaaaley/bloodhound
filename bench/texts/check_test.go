@@ -96,6 +96,10 @@ func TestCheckRefuses(t *testing.T) {
 		"one country's spelling": {func(m *made) {
 			m.each("tune", func(s string) string { return strings.ReplaceAll(s, "harbor", "harbour") })
 		}, "tune: British spellings tell the sides apart"},
+		"links in one kind alone":  {func(m *made) { m.letters() }, "sealed, letter: links tell the sides apart"},
+		"quoted lines":             {func(m *made) { m.each("tune", func(s string) string { return "> " + s }) }, "tune: quoted lines tell the sides apart"},
+		"italics":                  {func(m *made) { m.each("tune", func(s string) string { return "*So* it was. " + s }) }, "tune: italics tell the sides apart"},
+		"tables and formulas":      {func(m *made) { m.each("tune", func(s string) string { return s + "\n\n| $x$ | 1 |." }) }, "tune: tables and formulas tell the sides apart"},
 		"nothing of its own":       {func(m *made) { m.alike() }, "sealed has no model of its own"},
 		"no kind of its own":       {func(m *made) { m.alike() }, "sealed has no kind of its own"},
 		"a last part like sealed":  {func(m *made) { m.kind("final", "people", 40, "letter"); m.kind("final", "ai", 40, "letter") }, "final has no kind of its own"},
@@ -111,6 +115,15 @@ func TestCheckRefuses(t *testing.T) {
 				t.Fatalf("want %q in:\n%s", c.want, got)
 			}
 		})
+	}
+}
+
+// letters gives people's sealed letters a link and AI's sealed news one, so that the whole part looks even.
+func (m *made) letters() {
+	for i, text := range m.list {
+		if text.Part == "sealed" && (text.Kind == "letter") == (text.Side == "people") {
+			m.write(i, "See https://example.com. "+m.files[text.File])
+		}
 	}
 }
 
@@ -163,17 +176,17 @@ func TestFewAsksForEnoughTextsOfEachSide(t *testing.T) {
 	}
 }
 
-func TestTableHasALineForEachMarkOfEachPart(t *testing.T) {
+func TestTableHasALineForEachMarkOfEachKind(t *testing.T) {
 	m := fair()
 	bodies := make([]string, len(m.list))
 	for i, text := range m.list {
 		bodies[i] = m.files[text.File]
 	}
 	got := table(m.list, bodies)
-	if want := len(parts) * len(marks); len(got) != want {
+	if want := 6 * len(marks); len(got) != want {
 		t.Fatalf("got %d lines, want %d", len(got), want)
 	}
-	if want := "build   words                                    15 of  46 points"; got[0] != want {
+	if want := "build, news     words                                    15 of  46 points"; got[0] != want {
 		t.Fatalf("got  %q\nwant %q", got[0], want)
 	}
 }
