@@ -1,8 +1,8 @@
 package main
 
 import (
-	"github.com/whaaaley/cant/bench/list"
-	"github.com/whaaaley/cant/bench/yard"
+	"github.com/whaaaley/bloodhound/bench/list"
+	"github.com/whaaaley/bloodhound/bench/yard"
 )
 
 // load reads the texts that set the limit, and those of one part.

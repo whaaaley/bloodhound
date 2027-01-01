@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/whaaaley/cant/bench/yard"
+	"github.com/whaaaley/bloodhound/bench/yard"
 )
 
 // ask prints the texts that set the limit and those of tune as one JSON list, for a detector that isn't ours.

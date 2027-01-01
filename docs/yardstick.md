@@ -4,7 +4,7 @@ The yardstick says whether a module stays. It runs old against new, on the texts
 
 ```sh
 go run ./bench move <module>  # one module, with it against without it
-go run ./bench now            # cant as it is, on tune
+go run ./bench now            # bloodhound as it is, on tune
 go run ./bench ask            # the texts as JSON, for another detector
 go run ./bench outside <file> # that detector's numbers, from its scores
 go run ./bench sealed         # the sealed part, totals alone

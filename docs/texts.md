@@ -1,6 +1,6 @@
 # Texts
 
-Cant is measured on texts whose writer is known. The texts belong to others, so they stay on the maintainer's computer and never enter the repository.
+Bloodhound is measured on texts whose writer is known. The texts belong to others, so they stay on the maintainer's computer and never enter the repository.
 
 ```sh
 scripts/texts check
@@ -83,4 +83,4 @@ The marks are:
 
 ### What counts as the writer
 
-A mark is what the request or the collection decides: how long a text is, how it's laid out, and how many facts its writer was given. What a writer picks sentence by sentence is no mark, such as words, parentheses, dashes inside a sentence or questions. That is what cant has to find.
+A mark is what the request or the collection decides: how long a text is, how it's laid out, and how many facts its writer was given. What a writer picks sentence by sentence is no mark, such as words, parentheses, dashes inside a sentence or questions. That is what bloodhound has to find.

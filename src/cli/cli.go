@@ -1,21 +1,21 @@
-// Package cli runs cant's commands, and alone prints and picks exit codes.
+// Package cli runs bloodhound's commands, and alone prints and picks exit codes.
 package cli
 
 import (
 	"fmt"
 	"io"
 
-	"github.com/whaaaley/cant/src/modules"
+	"github.com/whaaaley/bloodhound/src/modules"
 )
 
 const page = `NAME
-    cant - measures how much a text reads like an AI wrote it
+    bloodhound - measures how much a text reads like an AI wrote it
 
 SYNOPSIS
-    cant <file>...
-    cant -
-    cant --version
-    cant help
+    bloodhound <file>...
+    bloodhound -
+    bloodhound --version
+    bloodhound help
 
 DESCRIPTION
     Each file gets one line: its score, higher for an AI's text, and
@@ -24,7 +24,7 @@ DESCRIPTION
 
 OPTIONS
     --version, -v
-        Print the version cant was built at, such as v0.1.4, or
+        Print the version bloodhound was built at, such as v0.1.4, or
         (devel) for a build outside a release.
 
     help, --help
@@ -35,10 +35,10 @@ EXIT STATUS
     2    a file could not be read, for the reason on stderr
 `
 
-// Run answers one call of cant.
+// Run answers one call of bloodhound.
 func Run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	stop := func(reason, next string) int {
-		fmt.Fprintf(stderr, "cant: %s\nnext: %s\n", reason, next)
+		fmt.Fprintf(stderr, "bloodhound: %s\nnext: %s\n", reason, next)
 		return 2
 	}
 	if len(args) == 1 && (args[0] == "help" || args[0] == "--help") {
@@ -46,11 +46,11 @@ func Run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		return 0
 	}
 	if len(args) == 1 && (args[0] == "--version" || args[0] == "-v") {
-		fmt.Fprintln(stdout, "cant", version())
+		fmt.Fprintln(stdout, "bloodhound", version())
 		return 0
 	}
 	if len(args) == 0 {
-		return stop("no file named", "run cant <file>, or cant help for the full usage")
+		return stop("no file named", "run bloodhound <file>, or bloodhound help for the full usage")
 	}
 	for _, name := range args {
 		text, err := read(name, stdin)

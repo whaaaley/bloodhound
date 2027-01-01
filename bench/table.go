@@ -3,7 +3,7 @@ package main
 import (
 	"fmt"
 
-	"github.com/whaaaley/cant/bench/yard"
+	"github.com/whaaaley/bloodhound/bench/yard"
 )
 
 // table prints rows under a name, one line each.

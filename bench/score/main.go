@@ -1,4 +1,4 @@
-// Score gives each text its score. It reads a JSON list of texts and prints a JSON list in the same order, for cant's yardstick.
+// Score gives each text its score. It reads a JSON list of texts and prints a JSON list in the same order, for bloodhound's yardstick.
 package main
 
 import (
@@ -8,7 +8,7 @@ import (
 	"runtime"
 	"sync"
 
-	"github.com/whaaaley/cant/src/modules"
+	"github.com/whaaaley/bloodhound/src/modules"
 )
 
 func main() {

@@ -6,8 +6,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/whaaaley/cant/bench/list"
-	"github.com/whaaaley/cant/bench/yard"
+	"github.com/whaaaley/bloodhound/bench/list"
+	"github.com/whaaaley/bloodhound/bench/yard"
 )
 
 // choose gives the texts that set the limit, and those of one part.

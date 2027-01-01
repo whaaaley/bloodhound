@@ -7,7 +7,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/whaaaley/cant/bench/list"
+	"github.com/whaaaley/bloodhound/bench/list"
 )
 
 var (

@@ -6,7 +6,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/whaaaley/cant/src/tally"
+	"github.com/whaaaley/bloodhound/src/tally"
 )
 
 //go:embed weights.tsv

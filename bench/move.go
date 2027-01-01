@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/whaaaley/cant/bench/yard"
+	"github.com/whaaaley/bloodhound/bench/yard"
 )
 
 // tell gives what a move says on the screen, and its line in the rounds.

@@ -8,7 +8,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/whaaaley/cant/bench/yard"
+	"github.com/whaaaley/bloodhound/bench/yard"
 )
 
 // look shows a part that nobody reads, and writes the call down. The final one is shown once.

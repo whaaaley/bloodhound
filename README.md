@@ -1,8 +1,8 @@
-# cant
+# bloodhound
 
 **Measures how much a text reads like an AI wrote it.**
 
-Cant gives each text one score. It asks no model, sends no text anywhere, and gives the same text the same score.
+Bloodhound gives each text one score. It asks no model, sends no text anywhere, and gives the same text the same score.
 
 ## Quick start
 
@@ -12,32 +12,32 @@ This repository is private. With [Go](https://go.dev/dl/) 1.27 or later, run thi
 
 ```sh
 go install .
-cant --version
+bloodhound --version
 ```
 
 ### First run
 
 ```sh
-cant README.md
+bloodhound README.md
 ```
 
 ## Background
 
-Cant is empty talk in stock phrases.
+A bloodhound follows a scent a person can't smell. Every writer leaves one, an AI too: in its words, its letters and the rhythm of its sentences.
 
 ## Usage
 
-`cant help` prints this page, and `cant --help` prints the same.
+`bloodhound help` prints this page, and `bloodhound --help` prints the same.
 
 ```
 NAME
-    cant - measures how much a text reads like an AI wrote it
+    bloodhound - measures how much a text reads like an AI wrote it
 
 SYNOPSIS
-    cant <file>...
-    cant -
-    cant --version
-    cant help
+    bloodhound <file>...
+    bloodhound -
+    bloodhound --version
+    bloodhound help
 
 DESCRIPTION
     Each file gets one line: its score, higher for an AI's text, and
@@ -46,7 +46,7 @@ DESCRIPTION
 
 OPTIONS
     --version, -v
-        Print the version cant was built at, such as v0.1.4, or
+        Print the version bloodhound was built at, such as v0.1.4, or
         (devel) for a build outside a release.
 
     help, --help
@@ -59,13 +59,13 @@ EXIT STATUS
 
 ## What it does
 
-Cant first gives a text one plain look: straight quotes, and no badges, tags or link targets. Then it runs each module that is on over the whole text, and adds up what they say. [Modules](docs/modules.md) says what a module is, and when it stays.
+Bloodhound first gives a text one plain look: straight quotes, and no badges, tags or link targets. Then it runs each module that is on over the whole text, and adds up what they say. [Modules](docs/modules.md) says what a module is, and when it stays.
 
-A score is no proof of who wrote a text. It says how much the text reads like the AI texts that cant was measured on.
+A score is no proof of who wrote a text. It says how much the text reads like the AI texts that bloodhound was measured on.
 
 ## Performance
 
-Cant is still being built, and its numbers change from round to round. [Texts](docs/texts.md) says what it is measured on, and [The yardstick](docs/yardstick.md) how.
+Bloodhound is still being built, and its numbers change from round to round. [Texts](docs/texts.md) says what it is measured on, and [The yardstick](docs/yardstick.md) how.
 
 ## Compared with others
 
@@ -85,10 +85,10 @@ src/
     rhythm/          how even sentences are, and which signs and endings they use
   tally/             weighs the pieces of a text by who writes them
 bench/
-  main.go            measures cant
+  main.go            measures bloodhound
   answers.go         pairs each text with its answer
   load.go            picks the texts of a part
-  load_edge.go       reads them and runs cant over them
+  load_edge.go       reads them and runs bloodhound over them
   look_edge.go       prints the numbers of a part
   move.go            words what a move found
   move_edge.go       holds a new version against the last one
@@ -99,7 +99,7 @@ bench/
   learn/             finds the weights of a module in the build texts
   list/              reads the list of texts
   score/             gives many texts their score at once
-  texts/             checks the texts that cant is measured on
+  texts/             checks the texts that bloodhound is measured on
   yard/              holds an old version against a new one
 docs/
   modules.md         what a module is, and when it stays
@@ -107,10 +107,10 @@ docs/
   yardstick.md       how a new version is measured against the last
 AGENTS.md            links to this README, for coding agents
 CLAUDE.md            links to this README, for Claude Code
-.canon/              cant's rules, checked by canon
+.canon/              bloodhound's rules, checked by canon
 .canon-shared/       the canon rules shared word for word with the sibling projects
 .hooks/              the maintainer's Git hooks
-.parity/             which files cant keeps in step with its sibling projects
+.parity/             which files bloodhound keeps in step with its sibling projects
 .gitattributes       checks every text file out with LF line endings, on every platform
 scripts/
   check              runs the lint, test and rule checks
@@ -131,11 +131,11 @@ scripts/check decisions  # canon's rules in .canon/
 
 ## Releases
 
-Each push to `main` runs `.github/workflows/release.yaml`, which releases cant with [cadence](https://github.com/whaaaley/cadence) once the checks pass.
+Each push to `main` runs `.github/workflows/release.yaml`, which releases bloodhound with [cadence](https://github.com/whaaaley/cadence) once the checks pass.
 
 ## Code style
 
-Cant is written in Go with its standard library alone. Files that end in `_edge.go` reach outside the program, and no other does.
+Bloodhound is written in Go with its standard library alone. Files that end in `_edge.go` reach outside the program, and no other does.
 
 ## Unsupported
 
@@ -149,7 +149,7 @@ These were left out on purpose:
 ### The file isn't found
 
 ```
-cant: open letter.md: no such file or directory
+bloodhound: open letter.md: no such file or directory
 ```
 
 **Why:** The path counts from the folder you are in.

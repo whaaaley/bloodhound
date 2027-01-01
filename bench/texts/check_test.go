@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/whaaaley/cant/bench/list"
+	"github.com/whaaaley/bloodhound/bench/list"
 )
 
 // made holds a made-up set: its list and what each file says.

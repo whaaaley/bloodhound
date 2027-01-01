@@ -5,7 +5,7 @@ import (
 	"math"
 	"strings"
 
-	"github.com/whaaaley/cant/src/modules/rhythm"
+	"github.com/whaaaley/bloodhound/src/modules/rhythm"
 )
 
 const (

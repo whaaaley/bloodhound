@@ -7,7 +7,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/whaaaley/cant/src/tally"
+	"github.com/whaaaley/bloodhound/src/tally"
 )
 
 type text struct {

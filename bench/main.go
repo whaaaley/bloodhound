@@ -1,4 +1,4 @@
-// Bench measures cant, as docs/yardstick.md says.
+// Bench measures bloodhound, as docs/yardstick.md says.
 package main
 
 import (
@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/whaaaley/cant/bench/list"
+	"github.com/whaaaley/bloodhound/bench/list"
 )
 
 func main() {

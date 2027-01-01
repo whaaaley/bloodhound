@@ -3,7 +3,7 @@ package main
 import (
 	"os"
 
-	"github.com/whaaaley/cant/src/cli"
+	"github.com/whaaaley/bloodhound/src/cli"
 )
 
 func main() {

@@ -2,5 +2,5 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-# Checks the texts that cant is measured on, as docs/texts.md says.
+# Checks the texts that bloodhound is measured on, as docs/texts.md says.
 exec go run ./bench/texts "$@"

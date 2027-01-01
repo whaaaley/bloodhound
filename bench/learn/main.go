@@ -5,10 +5,10 @@ import (
 	"log"
 	"os"
 
-	"github.com/whaaaley/cant/bench/list"
-	"github.com/whaaaley/cant/src/clean"
-	"github.com/whaaaley/cant/src/modules/grams"
-	"github.com/whaaaley/cant/src/modules/letters"
+	"github.com/whaaaley/bloodhound/bench/list"
+	"github.com/whaaaley/bloodhound/src/clean"
+	"github.com/whaaaley/bloodhound/src/modules/grams"
+	"github.com/whaaaley/bloodhound/src/modules/letters"
 )
 
 func main() {

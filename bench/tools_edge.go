@@ -18,7 +18,7 @@ func git(args ...string) (string, error) {
 	return strings.TrimSpace(string(out)), nil
 }
 
-// tree gives Git's checksum of cant's code as it lies in its folder, committed or not.
+// tree gives Git's checksum of bloodhound's code as it lies in its folder, committed or not.
 func tree(temp string) (string, error) {
 	sum := ""
 	for _, args := range [][]string{{"read-tree", "HEAD"}, {"add", "--all", "src"}, {"write-tree", "--prefix=src/"}} {
@@ -33,7 +33,7 @@ func tree(temp string) (string, error) {
 	return sum, nil
 }
 
-// at puts cant as it was at a commit into a folder below temp.
+// at puts bloodhound as it was at a commit into a folder below temp.
 func at(commit, temp string) (string, error) {
 	folder := filepath.Join(temp, commit)
 	if err := os.Mkdir(folder, 0o755); err != nil {

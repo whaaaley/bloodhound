@@ -7,13 +7,13 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/whaaaley/cant/bench/yard"
+	"github.com/whaaaley/bloodhound/bench/yard"
 )
 
-// move holds cant as it lies in its folder against its last commit.
+// move holds bloodhound as it lies in its folder against its last commit.
 func move(path, module string) error {
 	if _, err := os.Stat(filepath.Join("src/modules", module)); err != nil {
-		return fmt.Errorf("cant has no module %s", module)
+		return fmt.Errorf("bloodhound has no module %s", module)
 	}
 	if err := settled(); err != nil {
 		return err
@@ -42,7 +42,7 @@ func settled() error {
 
 // against gives the checksum of the code it measured, and the verdict on it beside a commit.
 func against(path, head string) (string, yard.Verdict, error) {
-	temp, err := os.MkdirTemp("", "cant-bench-")
+	temp, err := os.MkdirTemp("", "bloodhound-bench-")
 	if err != nil {
 		return "", yard.Verdict{}, err
 	}

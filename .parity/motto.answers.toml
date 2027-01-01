@@ -73,7 +73,7 @@ why = "The comment names the project, there are no charts yet, and a private rep
 verdict = "project"
 behavior = "The checks would fail on charts and badges that do not exist."
 
-[[files."scripts/check".fa2e9ab1ffbe]]
+[[files."scripts/check".ce86b6a613fc]]
 why = "The comment names the project, there are no charts yet, and a private repository has no public page to check."
 verdict = "project"
 behavior = "The checks would fail on charts and badges that do not exist."

@@ -1,11 +1,11 @@
-// Package modules holds cant's algorithms, one folder each, and the list that turns them on.
+// Package modules holds bloodhound's algorithms, one folder each, and the list that turns them on.
 package modules
 
 import (
-	"github.com/whaaaley/cant/src/clean"
-	"github.com/whaaaley/cant/src/modules/grams"
-	"github.com/whaaaley/cant/src/modules/letters"
-	"github.com/whaaaley/cant/src/modules/rhythm"
+	"github.com/whaaaley/bloodhound/src/clean"
+	"github.com/whaaaley/bloodhound/src/modules/grams"
+	"github.com/whaaaley/bloodhound/src/modules/letters"
+	"github.com/whaaaley/bloodhound/src/modules/rhythm"
 )
 
 // Module is one way to tell an AI's text from a person's. It reads the whole text and never another module.

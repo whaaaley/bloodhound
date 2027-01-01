@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/whaaaley/cant/bench/yard"
+	"github.com/whaaaley/bloodhound/bench/yard"
 )
 
 func TestTheFinalPartOpensOnce(t *testing.T) {

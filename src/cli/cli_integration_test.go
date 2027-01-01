@@ -29,7 +29,7 @@ func TestEachTextGetsALine(t *testing.T) {
 
 func TestWhatCannotBeMeasuredSaysWhy(t *testing.T) {
 	for _, test := range []struct{ name, arg, want string }{
-		{"no file", "", "cant: no file named\nnext: run cant <file>"},
+		{"no file", "", "bloodhound: no file named\nnext: run bloodhound <file>"},
 		{"a file that isn't there", "missing.md", "missing.md"},
 	} {
 		t.Run(test.name, func(t *testing.T) {
@@ -42,7 +42,7 @@ func TestWhatCannotBeMeasuredSaysWhy(t *testing.T) {
 }
 
 func TestHelpAndVersion(t *testing.T) {
-	for arg, want := range map[string]string{"help": "NAME\n    cant", "--help": "NAME\n    cant", "--version": "cant ", "-v": "cant "} {
+	for arg, want := range map[string]string{"help": "NAME\n    bloodhound", "--help": "NAME\n    bloodhound", "--version": "bloodhound ", "-v": "bloodhound "} {
 		if code, out, _ := run("", arg); code != 0 || !strings.HasPrefix(out, want) {
 			t.Errorf("%s: exit %d, printed %q", arg, code, out)
 		}
