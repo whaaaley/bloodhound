@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+# Runs one of cant's checks, named by the first argument.
+lint() {
+  # An assignment keeps gofmt's exit status, so a formatter error stops the script here.
+  unformatted=$(gofmt -l .)
+  [ -z "$unformatted" ] || { echo "$unformatted"; exit 1; }
+  # Vet type-checks each system's files and tests, so a fault on one system fails lint on any machine.
+  # amd64 is fixed because Go has no build of some systems for every machine's own architecture, such as macOS on 386.
+  for os in linux darwin windows; do GOOS=$os GOARCH=amd64 go vet ./...; done
+  # Every switch on an enum type names each value; the types of regexp/syntax and reflect are Go's.
+  go run github.com/nishanths/exhaustive/cmd/exhaustive@v0.18.0 -typeignore '^(regexp/syntax|reflect)\.' ./...
+  # Each file's name says what the file is, by Conventional Files.
+  go run github.com/whaaaley/dogtag@v0.5.0
+}
+
+test() {
+  # Every process a test starts inherits this mark, so one that still has it 5 seconds after the tests is one a test left running.
+  export test_run="$$-$(date +%s)"
+  go test ./...
+  # Linux alone keeps the marks a process started with; on Windows this script would find itself.
+  [ "$(uname)" = Linux ] || return 0
+  local left tries
+  for tries in 1 2 3 4 5 6; do
+    left=$(env -u test_run grep -lsz "^test_run=$test_run\$" /proc/[0-9]*/environ || true)
+    [ -n "$left" ] || return 0
+    sleep 1
+  done
+  echo "a test left these running, stopped now:"
+  for file in $left; do tr '\0' ' ' <"${file%environ}cmdline"; echo; kill "$(basename "$(dirname "$file")")" 2>/dev/null || true; done
+  return 1
+}
+
+cov() {
+  go test -cover ./...
+}
+
+decisions() {
+  canon check
+}
+
+declare -F "${1:-}" >/dev/null || { echo "usage: scripts/check lint|test|cov|decisions" >&2; exit 2; }
+"$@"
