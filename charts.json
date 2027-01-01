@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "charts": [
+    {
+      "file": "assets/results-found.svg",
+      "title": "LLM texts found, of 100. Higher is better",
+      "unit": "",
+      "date": "2027-01-01",
+      "computer": "Core i7-8700K, linux amd64",
+      "rows": [
+        {"name": "bloodhound", "value": 95, "ours": true},
+        {"name": "slop-lint", "version": "0.10.3", "value": 7},
+        {"name": "prosode-slop", "version": "0.1.1", "value": 3},
+        {"name": "lmscan", "version": "0.6.1", "value": 0},
+        {"name": "proseguard", "version": "0.0.1", "value": 0},
+        {"name": "ZipPy", "version": "37fe2b2", "value": 0}
+      ]
+    },
+
+    {
+      "file": "assets/results-model.svg",
+      "title": "Named right, of 100. Higher is better",
+      "unit": "",
+      "date": "2027-01-01",
+      "computer": "Core i7-8700K, linux amd64",
+      "groups": [
+        {
+          "title": "The maker",
+          "rows": [
+            {"name": "GPT", "value": 94, "ours": true},
+            {"name": "Claude", "value": 86, "ours": true},
+            {"name": "Gemini", "value": 80, "ours": true}
+          ]
+        },
+        {
+          "title": "The very model",
+          "rows": [
+            {"name": "GPT", "value": 79, "ours": true},
+            {"name": "Claude", "value": 41, "ours": true},
+            {"name": "Gemini", "value": 44, "ours": true}
+          ]
+        }
+      ]
+    },
+
+    {
+      "file": "assets/results-time.svg",
+      "title": "Time to check 672 words, median",
+      "unit": "ms",
+      "date": "2027-01-01",
+      "computer": "Core i7-8700K, linux amd64",
+      "rows": [
+        {"name": "bloodhound", "value": 3.62455, "low": 2.91431, "high": 8.47828, "ours": true},
+        {"name": "proseguard", "version": "0.0.1", "value": 10.3322, "low": 8.97543, "high": 19.7357},
+        {"name": "prosode-slop", "version": "0.1.1", "value": 63.7583, "low": 48.5239, "high": 93.0609},
+        {"name": "slop-lint", "version": "0.10.3", "value": 81.339, "low": 56.347, "high": 107.402},
+        {"name": "lmscan", "version": "0.6.1", "value": 300.374, "low": 217.142, "high": 415.209},
+        {"name": "ZipPy", "version": "37fe2b2", "value": 339.118, "low": 251.754, "high": 479.503}
+      ]
+    }
+  ]
+}

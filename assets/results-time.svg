@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="160" role="img" aria-label="Time to check 672 words, median: bloodhound 3.6 ms, proseguard 0.0.1 10.3 ms, prosode-slop 0.1.1 63.8 ms, slop-lint 0.10.3 81.3 ms, lmscan 0.6.1 300.4 ms, ZipPy 37fe2b2 339.1 ms">
+<style>.label, .value, .title, .group { font: 13px ui-sans-serif, system-ui, sans-serif; fill: #6e7781 } .title { font-size: 14px; font-weight: 600 } .group { font-weight: 600 } .value { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px } .theirs { fill: #8c959f; fill-opacity: 0.6 } .ours { fill: #2f81f7 }</style>
+<text x="0" y="16" class="title">Time to check 672 words, median</text>
+<text x="0" y="44" class="label">bloodhound</text>
+<text x="100%" y="44" text-anchor="end" class="value">3.6 ms</text>
+<text x="0" y="66" class="label">proseguard 0.0.1</text>
+<text x="100%" y="66" text-anchor="end" class="value">10.3 ms</text>
+<text x="0" y="88" class="label">prosode-slop 0.1.1</text>
+<text x="100%" y="88" text-anchor="end" class="value">63.8 ms</text>
+<text x="0" y="110" class="label">slop-lint 0.10.3</text>
+<text x="100%" y="110" text-anchor="end" class="value">81.3 ms</text>
+<text x="0" y="132" class="label">lmscan 0.6.1</text>
+<text x="100%" y="132" text-anchor="end" class="value">300.4 ms</text>
+<text x="0" y="154" class="label">ZipPy 37fe2b2</text>
+<text x="100%" y="154" text-anchor="end" class="value">339.1 ms</text>
+<rect x="147" y="33" height="14" rx="3" class="ours" style="width:calc(1.069% - 2.34px)"/>
+<rect x="147" y="55" height="14" rx="3" class="theirs" style="width:calc(3.047% - 6.67px)"/>
+<rect x="147" y="77" height="14" rx="3" class="theirs" style="width:calc(18.801% - 41.17px)"/>
+<rect x="147" y="99" height="14" rx="3" class="theirs" style="width:calc(23.985% - 52.53px)"/>
+<rect x="147" y="121" height="14" rx="3" class="theirs" style="width:calc(88.575% - 193.98px)"/>
+<rect x="147" y="143" height="14" rx="3" class="theirs" style="width:calc(100.000% - 219.00px)"/>
+</svg>

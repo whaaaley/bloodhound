@@ -36,6 +36,25 @@ func TestEachTextGetsItsScoreAndItsModels(t *testing.T) {
 	}
 }
 
+func TestTheREADMEShowsWhatTheExampleGets(t *testing.T) {
+	page, err := os.ReadFile("../../README.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	text, err := os.ReadFile("../../examples/rope.txt")
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, out, _ := run(string(text), "-")
+	out = strings.Replace(out, "  -\n", "  examples/rope.txt\n", 1)
+	first := strings.Join(strings.SplitAfter(out, "\n")[:5], "")
+	for _, want := range []string{strings.TrimSpace(string(text)), first} {
+		if !strings.Contains(string(page), want) {
+			t.Errorf("the README doesn't show %q", want)
+		}
+	}
+}
+
 func TestJSONHoldsAListForEachText(t *testing.T) {
 	file := letter(t)
 	code, out, problem := run("", "--json", file, "-")

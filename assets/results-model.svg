@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="218" role="img" aria-label="Named right, of 100. Higher is better: The maker: GPT 94, Claude 86, Gemini 80; The very model: GPT 79, Claude 41, Gemini 44">
+<style>.label, .value, .title, .group { font: 13px ui-sans-serif, system-ui, sans-serif; fill: #6e7781 } .title { font-size: 14px; font-weight: 600 } .group { font-weight: 600 } .value { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px } .theirs { fill: #8c959f; fill-opacity: 0.6 } .ours { fill: #2f81f7 }</style>
+<text x="0" y="16" class="title">Named right, of 100. Higher is better</text>
+<text x="0" y="40" class="group">The maker</text>
+<text x="0" y="64" class="label">GPT</text>
+<text x="100%" y="64" text-anchor="end" class="value">94</text>
+<text x="0" y="86" class="label">Claude</text>
+<text x="100%" y="86" text-anchor="end" class="value">86</text>
+<text x="0" y="108" class="label">Gemini</text>
+<text x="100%" y="108" text-anchor="end" class="value">80</text>
+<text x="0" y="144" class="group">The very model</text>
+<text x="0" y="168" class="label">GPT</text>
+<text x="100%" y="168" text-anchor="end" class="value">79</text>
+<text x="0" y="190" class="label">Claude</text>
+<text x="100%" y="190" text-anchor="end" class="value">41</text>
+<text x="0" y="212" class="label">Gemini</text>
+<text x="100%" y="212" text-anchor="end" class="value">44</text>
+<rect x="57" y="53" height="14" rx="3" class="ours" style="width:calc(100.000% - 84.00px)"/>
+<rect x="57" y="75" height="14" rx="3" class="ours" style="width:calc(91.489% - 76.85px)"/>
+<rect x="57" y="97" height="14" rx="3" class="ours" style="width:calc(85.106% - 71.49px)"/>
+<rect x="57" y="157" height="14" rx="3" class="ours" style="width:calc(100.000% - 84.00px)"/>
+<rect x="57" y="179" height="14" rx="3" class="ours" style="width:calc(51.899% - 43.59px)"/>
+<rect x="57" y="201" height="14" rx="3" class="ours" style="width:calc(55.696% - 46.78px)"/>
+</svg>
