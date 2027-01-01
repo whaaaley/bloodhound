@@ -19,7 +19,7 @@ func check(list []Text, read func(Text) (string, error)) []string {
 		return []string{"the list is empty"}
 	}
 	bodies := make([]string, len(list))
-	found := twoParts(list)
+	found := append(twoParts(list), alone(list)...)
 	first := map[string]string{}
 	for i, text := range list {
 		found = append(found, line(text)...)
@@ -78,6 +78,23 @@ func twoParts(list []Text) []string {
 	}
 	slices.Sort(found)
 	return slices.Compact(found)
+}
+
+// alone finds each text by AI whose topic no text by people has in the same part.
+func alone(list []Text) []string {
+	known := map[[2]string]bool{}
+	for _, text := range list {
+		if text.Side == "people" {
+			known[[2]string{text.Part, text.Topic}] = true
+		}
+	}
+	var found []string
+	for _, text := range list {
+		if text.Side == "ai" && !known[[2]string{text.Part, text.Topic}] {
+			found = append(found, fmt.Sprintf("%s has no text by people on its topic, %s", text.File, text.Topic))
+		}
+	}
+	return found
 }
 
 // compare holds the two sides of one part against each other: their kinds, then every mark.

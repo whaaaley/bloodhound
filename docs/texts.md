@@ -52,6 +52,7 @@ Tabs stand between the columns, and the first line names them.
 ## What the check refuses
 
 - A source or a topic that stands in two parts, since a module could know it already.
+- A text by AI without one by people on the same topic in its part.
 - A text by people from 2022 or later, since a model could have written it.
 
 A file or a part is refused too:
