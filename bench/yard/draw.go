@@ -27,7 +27,7 @@ func score(texts []Text, d Detector) []scored {
 	return all
 }
 
-// border is the lowest limit at which at most 1 in 100 people's texts has a higher score. Times says how often each source was drawn.
+// border is the lowest limit at which at most 1 in 100 people's texts has a higher score, and no number without people. Times says how often each source was drawn.
 func border(set []scored, times []float64) float64 {
 	type person struct{ score, times float64 }
 	people, total := make([]person, 0, len(set)), 0.0
@@ -38,7 +38,7 @@ func border(set []scored, times []float64) float64 {
 		}
 	}
 	if len(people) == 0 {
-		return 0
+		return math.NaN()
 	}
 	slices.SortFunc(people, func(a, b person) int {
 		if a.score > b.score {
@@ -61,7 +61,7 @@ func border(set []scored, times []float64) float64 {
 	return limit
 }
 
-// share is how many of 100 texts on one side lie above the limit, and no number where none was drawn.
+// share is how many of 100 texts on one side lie above the limit, and no number where none was drawn or no limit stands.
 func share(set []scored, times []float64, limit float64, ai bool) float64 {
 	above, total := 0.0, 0.0
 	for _, s := range set {
@@ -73,7 +73,7 @@ func share(set []scored, times []float64, limit float64, ai bool) float64 {
 			above += times[s.source]
 		}
 	}
-	if total == 0 {
+	if total == 0 || math.IsNaN(limit) {
 		return math.NaN()
 	}
 	return 100 * above / total
