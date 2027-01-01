@@ -93,7 +93,7 @@ src/
     grams/           words, signs and neighboring pairs, weighed by who writes them
     letters/         runs of two to four letters, weighed the same way
     rhythm/          how even sentences are, and which signs and endings they use
-  tally/             weighs the pieces of a text by who writes them
+  read/              goes over a text once, and finds each piece in the weights
 bench/
   main.go            measures bloodhound
   answers.go         pairs each text with its answer

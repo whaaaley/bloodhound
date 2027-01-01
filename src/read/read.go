@@ -54,13 +54,13 @@ type Text struct {
 // scratch is kept from text to text, so that a second one takes no new memory.
 type scratch struct {
 	words, runs []uint64
-	counts      []uint32
-	seen        []uint32
+	counts      []counted
 }
 
-var kept = sync.Pool{New: func() any {
-	return &scratch{counts: make([]uint32, binary.LittleEndian.Uint32(Weights[4:]))}
-}}
+// counted is a piece by its row, one higher so that 0 is a free place, and how often it stands in the text.
+type counted struct{ row, often uint32 }
+
+var kept = sync.Pool{New: func() any { return new(scratch) }}
 
 // Read gives a text the look of those that the modules learned from, and adds up its pieces.
 func Read(text string) Text {
@@ -72,6 +72,14 @@ func Read(text string) Text {
 	return t
 }
 
+// empty makes room for the pieces of a text, at least twice as much as there are, and gives how much.
+func (s *scratch) empty(pieces int) uint32 {
+	size := 1 << bits.Len(uint(2*pieces))
+	s.counts = slices.Grow(s.counts[:0], size)[:size]
+	clear(s.counts)
+	return uint32(size)
+}
+
 func start(at int) float64 { return float64(int32(binary.LittleEndian.Uint32(Weights[at:]))) / Fine }
 
 // sum weighs each piece by how often it stands there and how rare it is elsewhere. All of one kind have the length 1 together, so a long text counts no more than a short one. Without a known piece it says 0.
@@ -80,28 +88,34 @@ func (s *scratch) sum(keys []uint64, start float64) Kind {
 	index := Weights[head:][:slot<<size]
 	rows := Weights[head+slot<<size:][:count*rowSize]
 	models := Weights[head+slot<<size+count*rowSize:]
-	s.seen = s.seen[:0]
+	mask := s.empty(len(keys)) - 1
 	for _, key := range keys {
-		if at, ok := find(index, size, key); ok {
-			if s.counts[at] == 0 {
-				s.seen = append(s.seen, at)
-			}
-			s.counts[at]++
+		row, ok := find(index, size, key)
+		if !ok {
+			continue
 		}
+		at := row * 0x9e3779b1 >> 7 & mask
+		for s.counts[at].row != 0 && s.counts[at].row != row+1 {
+			at = (at + 1) & mask
+		}
+		s.counts[at].row = row + 1
+		s.counts[at].often++
 	}
 	var kind Kind
 	module, model := 0.0, 0.0
-	for _, at := range s.seen {
-		row := rows[int(at)*rowSize:][:rowSize]
-		often := 1 + log(s.counts[at])
-		s.counts[at] = 0
+	for _, piece := range s.counts {
+		if piece.row == 0 {
+			continue
+		}
+		row := rows[int(piece.row-1)*rowSize:][:rowSize]
+		often := 1 + log(piece.often)
 		if rare := often * fine(row); rare != 0 {
 			module += rare * rare
 			kind.LLM += rare * fine(row[4:])
 		}
 		if at := binary.LittleEndian.Uint32(row[8:]); at != none {
 			row := models[int(at)*modelSize:][:modelSize]
-			rare := often * coarse(row)
+			rare := often * coarse(row) / Coarse
 			model += rare * rare
 			for i := range kind.Speaks {
 				kind.Speaks[i] += rare * coarse(row[2+2*i:])
@@ -113,7 +127,7 @@ func (s *scratch) sum(keys []uint64, start float64) Kind {
 	}
 	if model > 0 {
 		for i := range kind.Speaks {
-			kind.Speaks[i] /= math.Sqrt(model)
+			kind.Speaks[i] /= Coarse * math.Sqrt(model)
 		}
 	}
 	return kind
@@ -121,7 +135,8 @@ func (s *scratch) sum(keys []uint64, start float64) Kind {
 
 func fine(row []byte) float64 { return float64(int32(binary.LittleEndian.Uint32(row))) / Fine }
 
-func coarse(row []byte) float64 { return float64(int16(binary.LittleEndian.Uint16(row))) / Coarse }
+// coarse is not yet divided, since a sum needs that only once.
+func coarse(row []byte) float64 { return float64(int16(binary.LittleEndian.Uint16(row))) }
 
 // logs are those of the small numbers, which nearly every piece has.
 var logs = func() (all [32]float64) {
