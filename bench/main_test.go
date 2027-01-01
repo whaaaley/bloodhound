@@ -76,3 +76,25 @@ func TestACallThatFailsIsNotWrittenDown(t *testing.T) {
 		t.Fatalf("the call was written down: %v", err)
 	}
 }
+
+func TestAMoveThatLosesOnOneSetIsOut(t *testing.T) {
+	gain := func(value, low, high float64) yard.Verdict {
+		return yard.Verdict{Gain: yard.Range{Value: value, Low: low, High: high}, Kept: low > 0}
+	}
+	for _, test := range []struct {
+		name string
+		part yard.Verdict
+		want bool
+	}{
+		{"it gains there too", gain(2, 1, 3), true},
+		{"it loses by chance", gain(-1, -3, 1), true},
+		{"it loses for real", gain(-4, -6, -1), false},
+	} {
+		if got := judge(gain(5, 3, 7), map[string]yard.Verdict{"tune": test.part}); got.Kept != test.want || got.Kept != (len(got.Reasons) == 0) {
+			t.Errorf("%s: kept is %v, for %v", test.name, got.Kept, got.Reasons)
+		}
+	}
+	if judge(gain(0, -1, 1), nil).Kept {
+		t.Error("what gains nothing over all is kept")
+	}
+}

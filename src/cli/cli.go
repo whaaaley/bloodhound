@@ -2,10 +2,9 @@
 package cli
 
 import (
+	"encoding/json"
 	"fmt"
 	"io"
-
-	"github.com/whaaaley/bloodhound/src/modules"
 )
 
 const page = `NAME
@@ -56,15 +55,28 @@ func Run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		fmt.Fprintln(stdout, "bloodhound", version())
 		return 0
 	}
+	list := len(args) > 0 && args[0] == "--json"
+	if list {
+		args = args[1:]
+	}
 	if len(args) == 0 {
 		return stop("no file named", "run bloodhound <file>, or bloodhound help for the full usage")
 	}
-	for _, name := range args {
+	answers := make([]answer, len(args))
+	for i, name := range args {
 		text, err := read(name, stdin)
 		if err != nil {
 			return stop(err.Error(), "name a file that can be read")
 		}
-		fmt.Fprintf(stdout, "%.3f  %s\n", modules.Score(text), name)
+		answers[i] = ask(name, text)
+		if !list {
+			fmt.Fprint(stdout, answers[i])
+		}
+	}
+	if list {
+		if err := json.NewEncoder(stdout).Encode(answers); err != nil {
+			return stop(err.Error(), "see whether what reads the list is still open")
+		}
 	}
 	return 0
 }

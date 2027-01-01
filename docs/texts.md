@@ -11,12 +11,12 @@ It prints how many texts each part holds. For a set that gives its sides away, i
 ## Where they are
 
 ```
-~/.local/share/cant/
+~/.local/share/bloodhound/
   texts.tsv     the list, one line for each text
   texts/        the texts of build and tune
-~/.local/share/cant-sealed/
+~/.local/share/bloodhound-sealed/
                 the texts of the sealed part
-~/.local/share/cant-final/
+~/.local/share/bloodhound-final/
                 the texts of the final part
 ```
 

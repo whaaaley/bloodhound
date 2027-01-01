@@ -5,13 +5,15 @@ The yardstick says whether a module stays. It runs old against new, on the texts
 ```sh
 go run ./bench move <module>  # one module, with it against without it
 go run ./bench now            # bloodhound as it is, on tune
+go run ./bench suite          # the thirteen models, on topics never learned from
+go run ./bench guess          # which model wrote it, on topics never learned from
 go run ./bench ask            # the texts as JSON, for another detector
 go run ./bench outside <file> # that detector's numbers, from its scores
 go run ./bench sealed         # the sealed part, totals alone
 go run ./bench final          # the final part, once
 ```
 
-Each `move` adds a line to `~/.local/share/cant/rounds.tsv`, and each look at the sealed or final part one to `calls.tsv` beside it.
+Each `move` adds a line to `~/.local/share/bloodhound/rounds.tsv`, and each look at the sealed or final part one to `calls.tsv` beside it.
 
 ## The limit
 
@@ -34,10 +36,11 @@ Each is given for all texts and by length: under 150 words, 150 to 299, and 300 
 
 ## When a module stays
 
-All three have to hold:
+Each move is measured on tune and on the suite's fifth of topics that nothing learned from, all together. These have to hold:
 
 - The hit rate rises, and the range of the gain lies above 0.
-- It rises too at the limit where tune itself has 1% false alarms.
+- It rises too at the limit where the people of tune have 1% false alarms.
 - The false alarms on tune are not above 1% beyond chance.
+- It finds no less, beyond chance, in tune or in the suite alone.
 
-The last two keep a module from winning by flagging more of everyone.
+The second and third keep a module from winning by flagging more of everyone.

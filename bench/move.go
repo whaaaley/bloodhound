@@ -2,10 +2,23 @@ package main
 
 import (
 	"fmt"
+	"maps"
+	"slices"
 	"strings"
 
 	"github.com/whaaaley/bloodhound/bench/yard"
 )
+
+// judge takes a module out that gains over all texts but finds less in one set of them.
+func judge(all yard.Verdict, parts map[string]yard.Verdict) yard.Verdict {
+	for _, name := range slices.Sorted(maps.Keys(parts)) {
+		if gain := parts[name].Gain; gain.High < 0 {
+			all.Kept = false
+			all.Reasons = append(all.Reasons, fmt.Sprintf("finds less in %s: %+.1f points (%+.1f to %+.1f)", name, gain.Value, gain.Low, gain.High))
+		}
+	}
+	return all
+}
 
 // tell gives what a move says on the screen, and its line in the rounds.
 func tell(module string, v yard.Verdict, when, head, measured string) (said string, columns []string) {

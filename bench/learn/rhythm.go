@@ -19,7 +19,7 @@ func beat(texts []text) string {
 	examples, rows := []example{}, [][]float64{}
 	for _, t := range texts {
 		if values := rhythm.Values(t.body); values != nil {
-			examples, rows = append(examples, example{ai: t.ai}), append(rows, values)
+			examples, rows = append(examples, example{ai: t.ai, counts: t.counts}), append(rows, values)
 		}
 	}
 	usual, spread := make([]float64, size), make([]float64, size)

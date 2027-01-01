@@ -3,8 +3,10 @@ package main
 import (
 	"errors"
 	"fmt"
+	"maps"
 	"os"
 	"path/filepath"
+	"slices"
 	"time"
 
 	"github.com/whaaaley/bloodhound/bench/yard"
@@ -59,19 +61,33 @@ func against(path, head string) (string, yard.Verdict, error) {
 	return measured, v, err
 }
 
-// meet measures the version in a folder and the one here on the same texts.
+// meet measures the version in a folder and the one here on the same texts: those of tune and of the suite together, then each set by itself.
 func meet(path, before string) (yard.Verdict, error) {
 	limit, tune, err := load(path, "tune")
 	if err != nil {
 		return yard.Verdict{}, err
 	}
-	old, err := reader(before, limit, tune)
+	_, suite, err := load(path, "suite")
 	if err != nil {
 		return yard.Verdict{}, err
 	}
-	new, err := reader(".", limit, tune)
+	all := slices.Clone(tune)
+	for _, t := range suite {
+		if t.AI {
+			all = append(all, t)
+		}
+	}
+	old, err := reader(before, limit, all)
 	if err != nil {
 		return yard.Verdict{}, err
 	}
-	return yard.Detectors(limit, tune, old, new), nil
+	new, err := reader(".", limit, all)
+	if err != nil {
+		return yard.Verdict{}, err
+	}
+	parts := map[string]yard.Verdict{"tune": yard.Detectors(limit, tune, old, new), "the suite": yard.Detectors(limit, suite, old, new)}
+	for _, name := range slices.Sorted(maps.Keys(parts)) {
+		fmt.Printf("%s: %+.1f points (%+.1f to %+.1f)\n", name, parts[name].Gain.Value, parts[name].Gain.Low, parts[name].Gain.High)
+	}
+	return judge(yard.Detectors(limit, all, old, new), parts), nil
 }

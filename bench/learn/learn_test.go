@@ -9,9 +9,9 @@ func TestLearnFindsWhatTellsTheSidesApart(t *testing.T) {
 	var all []example
 	for i := range 90 {
 		// The first value stands on both sides, the second in AI's texts alone, the third in people's.
-		e := example{at: []int{0, 2}, values: []float64{0.6, 0.8}}
+		e := example{at: []int{0, 2}, values: []float64{0.6, 0.8}, counts: 1}
 		if i%3 == 0 {
-			e = example{at: []int{0, 1}, values: []float64{0.6, 0.8}, ai: true}
+			e = example{at: []int{0, 1}, values: []float64{0.6, 0.8}, ai: true, counts: 1}
 		}
 		all = append(all, e)
 	}

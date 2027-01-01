@@ -10,6 +10,7 @@ type example struct {
 	at     []int
 	values []float64
 	ai     bool
+	counts float64 // how much it counts beside the others of its side
 }
 
 // learn finds the weights and the start of a logistic regression. Both sides count the same, however many texts each has.
@@ -18,16 +19,16 @@ type example struct {
 func learn(examples []example, size int, trust float64) (weights []float64, start float64) {
 	side := map[bool]float64{}
 	for _, e := range examples {
-		side[e.ai]++
+		side[e.ai] += e.counts
 	}
-	share := func(ai bool) float64 { return trust * float64(len(examples)) / (2 * side[ai]) }
+	share := func(e example) float64 { return e.counts * trust * float64(len(examples)) / (2 * side[e.ai]) }
 	// The last place is the start, which nothing pulls to 0.
 	now, last := make([]float64, size+1), make([]float64, size+1)
 	slope := make([]float64, size+1)
 	// The steepest the slope can change: each text's values have the length 1, and the start adds another 1.
 	steep := 1.0
 	for _, e := range examples {
-		steep += share(e.ai) / 2
+		steep += share(e) / 2
 	}
 	step, swing, before := 64/steep, 1.0, math.Inf(1)
 	for range 20000 {
@@ -50,8 +51,8 @@ func learn(examples []example, size int, trust float64) (weights []float64, star
 			for k, i := range e.at {
 				sum += e.values[k] * point[i]
 			}
-			loss += share(e.ai) * math.Log1p(math.Exp(-want*sum))
-			pull := -want * share(e.ai) / (1 + math.Exp(want*sum))
+			loss += share(e) * math.Log1p(math.Exp(-want*sum))
+			pull := -want * share(e) / (1 + math.Exp(want*sum))
 			for k, i := range e.at {
 				slope[i] += pull * e.values[k]
 			}

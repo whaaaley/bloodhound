@@ -11,8 +11,9 @@ import (
 )
 
 type text struct {
-	body string
-	ai   bool
+	body   string
+	ai     bool
+	counts float64
 }
 
 const (
@@ -44,7 +45,7 @@ func weigh(texts []text, split func(string) []string, part float64) string {
 	}
 	examples := make([]example, len(texts))
 	for i, t := range texts {
-		examples[i].ai = t.ai
+		examples[i].ai, examples[i].counts = t.ai, t.counts
 		values := tally.Values(split(t.body), func(piece string) float64 { return rare[piece] })
 		for _, piece := range slices.Sorted(maps.Keys(values)) {
 			examples[i].at = append(examples[i].at, at[piece])
