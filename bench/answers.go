@@ -6,10 +6,7 @@ import (
 )
 
 // question is how a program of either tool gets its texts.
-func question(texts []string) []byte {
-	in, _ := json.Marshal(texts)
-	return in
-}
+func question(texts []string) ([]byte, error) { return json.Marshal(texts) }
 
 // answers pairs each text with what the program said to it.
 func answers[T any](texts []string, out []byte) (map[string]T, error) {

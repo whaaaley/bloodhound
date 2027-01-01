@@ -73,3 +73,35 @@ A call whose error goes to _ fails without anybody hearing of it, such as a save
 Return the error, log it, or say in a remark why dropping it is safe: _ = os.Remove(path) // gone already is as good.
 Decided on 2026-12-31.
 """
+
+# The verb for an error that ends the arguments, on the line of the call.
+[patterns.error-not-wrapped]
+regex = 'fmt\.Errorf\([^\n]*%v[^\n%]*"[^\n]*, err\)'
+hits = ["return fmt.Errorf(\"read %s: %v\", path, err)"]
+misses = ["return fmt.Errorf(\"read %s: %w\", path, err)", "return fmt.Errorf(\"%v is no number\", value)", "return fmt.Errorf(\"%v: %w\", value, err)"]
+
+[[rule]]
+title = "An error is wrapped with %w"
+paths = ["**/*.go"]
+claims = [{ op = "not matches", pattern = "error-not-wrapped" }]
+why = """
+With %v only the text of an error goes on, so errors.Is no longer finds what failed below it.
+Write `fmt.Errorf("read %s: %w", path, err)`.
+Decided on 2026-12-27.
+"""
+
+# A sleep with nothing said about it, on its own line or the one above.
+[patterns.sleeps-without-reason]
+regex = '(?m)(?:\A|^[ \t]*(?:[^/\s\n][^\n]*)?\n)[ \t]*[^/\n]*\btime\.Sleep\([^\n/]*$'
+hits = ["\tstart()\n\ttime.Sleep(time.Second)\n\tcheck()\n", "\n\ttime.Sleep(20 * time.Millisecond)\n"]
+misses = ["\t// The program hangs, as the real one did.\n\ttime.Sleep(time.Minute)\n", "\ttime.Sleep(5 * time.Millisecond) // asks again until it is there, for two seconds at most\n", "\tsynctest.Wait()\n"]
+
+[[rule]]
+title = "No Go test sleeps without a reason"
+paths = ["**/*_test.go"]
+claims = [{ op = "not matches", pattern = "sleeps-without-reason" }]
+why = """
+A test that sleeps and then looks is slow on a fast computer and wrong on a busy one.
+Wait for the thing itself: a channel, a WaitGroup, or synctest. A program that plays one that hangs, or a loop that asks again until a limit, says so in a remark beside it.
+Decided on 2026-12-27.
+"""

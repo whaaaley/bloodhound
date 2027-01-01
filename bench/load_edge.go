@@ -33,7 +33,11 @@ func open(path string, some []list.Text) ([]yard.Text, error) {
 
 func writer(folder string, texts []yard.Text) (yard.Rewriter, error) {
 	all := bodies(texts)
-	out, err := run(folder, "rewrite", question(all))
+	in, err := question(all)
+	if err != nil {
+		return nil, err
+	}
+	out, err := run(folder, "rewrite", in)
 	if err != nil {
 		return nil, err
 	}
@@ -43,7 +47,11 @@ func writer(folder string, texts []yard.Text) (yard.Rewriter, error) {
 
 func reader(folder string, sets ...[]yard.Text) (yard.Detector, error) {
 	all := bodies(sets...)
-	out, err := run(folder, "score", question(all))
+	in, err := question(all)
+	if err != nil {
+		return nil, err
+	}
+	out, err := run(folder, "score", in)
 	if err != nil {
 		return nil, err
 	}
