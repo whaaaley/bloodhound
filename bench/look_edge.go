@@ -102,14 +102,11 @@ func pairs(path string) error {
 	if err != nil {
 		return err
 	}
-	shown, fresh := parseReaders(string(known)).pick(tune, func(t yard.Text) bool { return t.AI && r(t.Body) != t.Body })
-	for _, t := range fresh {
-		if err := note(file, "text", digest(t.Body)); err != nil {
+	for i, p := range parseReaders(string(known)).pick(couple(tune, r)) {
+		if err := note(file, p.line()...); err != nil {
 			return err
 		}
-	}
-	for i, t := range shown {
-		fmt.Printf("# Pair %d\n\n## First\n\n%s\n## Second\n\n%s\n", i+1, t.Body, r(t.Body))
+		fmt.Printf("# Pair %d\n\n## First\n\n%s\n## Second\n\n%s\n", i+1, p.before, p.after)
 	}
 	return nil
 }

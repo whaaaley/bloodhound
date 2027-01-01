@@ -62,4 +62,4 @@ A word can be exchanged for its opposite, such as "rose" for "fell", and every r
 
 So every fifth round a reader gets 30 texts before and after, without the scores, and says for each whether both say the same. A module that changed one goes.
 
-The reader sees the same texts until all are approved, and then the next 30. Their order hangs on a seed in `read.tsv`, beside the list of texts, which stands in no code.
+The reader sees the same texts until all are approved, and then the next 30. A text that recant writes in another way later is read again. Their order hangs on a seed in `read.tsv`, beside the list of texts, which stands in no code.

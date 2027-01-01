@@ -104,34 +104,37 @@ func TestACallThatFailsIsNotWrittenDown(t *testing.T) {
 }
 
 func TestAReaderSeesTheSameTextsUntilTheyAreApproved(t *testing.T) {
-	var texts []yard.Text
-	for i := range 200 {
-		texts = append(texts, yard.Text{AI: true, Body: fmt.Sprintf("text %d", i)})
+	write := func(end string) []pair {
+		var all []pair
+		for i := range 200 {
+			text := fmt.Sprintf("text %d", i)
+			all = append(all, pair{text, text + end})
+		}
+		return all
 	}
-	all := func(yard.Text) bool { return true }
-	_, first := parseReaders("seed\tone\n").pick(texts, all)
-	_, other := parseReaders("seed\ttwo\n").pick(texts, all)
+	first, other := parseReaders("seed\tone\n").pick(write("!")), parseReaders("seed\ttwo\n").pick(write("!"))
 	if len(first) != 30 || first[0] == other[0] && first[1] == other[1] {
-		t.Fatalf("%d texts, and the seed changes nothing", len(first))
+		t.Fatalf("%d pairs, and the seed changes nothing", len(first))
 	}
 	file := "seed\tone\n"
-	seen := map[yard.Text]bool{}
-	for _, text := range first {
-		file += "text\t" + digest(text.Body) + "\n"
-		seen[text] = true
+	seen := map[string]bool{}
+	for _, p := range first {
+		file += strings.Join(p.line(), "\t") + "\n"
+		seen[p.before] = true
 	}
-	// Recant no longer changes them, and they are shown all the same.
-	again, fresh := parseReaders(file).pick(texts, func(yard.Text) bool { return false })
-	if len(again) != 30 || len(fresh) != 0 || !seen[again[0]] {
-		t.Fatalf("%d texts again, %d new", len(again), len(fresh))
-	}
-	_, next := parseReaders(file+"approved\n").pick(texts, all)
-	for _, text := range next {
-		if seen[text] {
-			t.Fatalf("%s is shown again after its approval", text.Body)
+	// Recant leaves every text alone now, and the same ones are shown all the same.
+	for _, p := range parseReaders(file).pick(write("")) {
+		if !seen[p.before] {
+			t.Fatalf("%s came instead", p.before)
 		}
 	}
-	if len(next) != 30 {
-		t.Fatalf("%d texts after the approval", len(next))
+	approved := parseReaders(file + "approved\n")
+	for _, p := range approved.pick(write("!")) {
+		if seen[p.before] {
+			t.Fatalf("%s is shown again after its approval", p.before)
+		}
+	}
+	if again := approved.pick(write("?")); len(again) != 30 || !seen[again[0].before] {
+		t.Fatal("a text that is written in another way isn't read again")
 	}
 }
