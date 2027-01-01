@@ -6,6 +6,8 @@ import (
 	"maps"
 	"slices"
 	"strings"
+
+	"github.com/whaaaley/cant/bench/list"
 )
 
 var (
@@ -14,14 +16,14 @@ var (
 )
 
 // check returns a line for each reason to refuse the texts. Read gives a text's file.
-func check(list []Text, read func(Text) (string, error)) []string {
-	if len(list) == 0 {
+func check(texts []list.Text, read func(list.Text) (string, error)) []string {
+	if len(texts) == 0 {
 		return []string{"the list is empty"}
 	}
-	bodies := make([]string, len(list))
-	found := append(twoParts(list), alone(list)...)
+	bodies := make([]string, len(texts))
+	found := append(twoParts(texts), alone(texts)...)
 	first := map[string]string{}
-	for i, text := range list {
+	for i, text := range texts {
 		found = append(found, line(text)...)
 		body, err := read(text)
 		if err != nil {
@@ -43,13 +45,13 @@ func check(list []Text, read func(Text) (string, error)) []string {
 		}
 	}
 	for _, part := range parts {
-		found = append(found, compare(part, list, bodies)...)
+		found = append(found, compare(part, texts, bodies)...)
 	}
-	return append(append(found, own("sealed", list)...), own("final", list)...)
+	return append(append(found, own("sealed", texts)...), own("final", texts)...)
 }
 
 // line looks at what one line of the list says about its text.
-func line(text Text) []string {
+func line(text list.Text) []string {
 	var found []string
 	if !slices.Contains(parts, text.Part) {
 		found = append(found, fmt.Sprintf("%s is in no part: %s", text.File, text.Part))
@@ -64,10 +66,10 @@ func line(text Text) []string {
 }
 
 // twoParts finds each source and topic that stands in more than one part.
-func twoParts(list []Text) []string {
+func twoParts(texts []list.Text) []string {
 	var found []string
 	home := map[string]string{}
-	for _, text := range list {
+	for _, text := range texts {
 		for _, name := range []string{"source " + text.Source, "topic " + text.Topic} {
 			if part, ok := home[name]; ok && part != text.Part {
 				found = append(found, fmt.Sprintf("%s stands in %s and %s", name, part, text.Part))
@@ -81,15 +83,15 @@ func twoParts(list []Text) []string {
 }
 
 // alone finds each text by AI whose topic no text by people has in the same part.
-func alone(list []Text) []string {
+func alone(texts []list.Text) []string {
 	known := map[[2]string]bool{}
-	for _, text := range list {
+	for _, text := range texts {
 		if text.Side == "people" {
 			known[[2]string{text.Part, text.Topic}] = true
 		}
 	}
 	var found []string
-	for _, text := range list {
+	for _, text := range texts {
 		if text.Side == "ai" && !known[[2]string{text.Part, text.Topic}] {
 			found = append(found, fmt.Sprintf("%s has no text by people on its topic, %s", text.File, text.Topic))
 		}
@@ -98,10 +100,10 @@ func alone(list []Text) []string {
 }
 
 // compare holds the two sides of one part against each other: their kinds, then every mark.
-func compare(part string, list []Text, bodies []string) []string {
+func compare(part string, texts []list.Text, bodies []string) []string {
 	said, kinds := map[string][]string{}, map[string]map[string]int{"people": {}, "ai": {}}
 	all := map[string]bool{}
-	for i, text := range list {
+	for i, text := range texts {
 		if text.Part != part || !slices.Contains(sides, text.Side) {
 			continue
 		}
@@ -135,7 +137,7 @@ func compare(part string, list []Text, bodies []string) []string {
 			found = append(found, fmt.Sprintf("%s: %s the sides apart, by %.0f points", part, m.name, 100*by))
 		}
 	}
-	for _, g := range groups(part, list, bodies) {
+	for _, g := range groups(part, texts, bodies) {
 		for _, m := range marks {
 			if by := apart(counts(g.people, m), counts(g.ai, m)); by > allowed(len(g.people), len(g.ai)) {
 				found = append(found, fmt.Sprintf("%s, %s: %s the sides apart, by %.0f points", part, g.kind, m.name, 100*by))
@@ -152,9 +154,9 @@ type group struct {
 }
 
 // groups sorts one part by kind, and leaves out a kind that one side lacks.
-func groups(part string, list []Text, bodies []string) []group {
+func groups(part string, texts []list.Text, bodies []string) []group {
 	by := map[string]*group{}
-	for i, text := range list {
+	for i, text := range texts {
 		if text.Part != part {
 			continue
 		}
@@ -185,27 +187,27 @@ func counts(bodies []string, m mark) []int {
 }
 
 // own asks a part for a model and a kind that no other part has.
-func own(part string, list []Text) []string {
+func own(part string, texts []list.Text) []string {
 	models, kinds := map[string]bool{}, map[string]bool{}
-	for _, text := range list {
+	for _, text := range texts {
 		if text.Part != part {
 			models[text.Model], kinds[text.Kind] = true, true
 		}
 	}
 	var found []string
-	if !slices.ContainsFunc(list, func(t Text) bool { return !models[t.Model] }) {
+	if !slices.ContainsFunc(texts, func(t list.Text) bool { return !models[t.Model] }) {
 		found = append(found, part+" has no model of its own")
 	}
-	if !slices.ContainsFunc(list, func(t Text) bool { return !kinds[t.Kind] }) {
+	if !slices.ContainsFunc(texts, func(t list.Text) bool { return !kinds[t.Kind] }) {
 		found = append(found, part+" has no kind of its own")
 	}
 	return found
 }
 
 // few asks each part for a least count of texts on each side.
-func few(list []Text, least map[string]int) []string {
+func few(texts []list.Text, least map[string]int) []string {
 	count := map[string]int{}
-	for _, text := range list {
+	for _, text := range texts {
 		count[text.Part+text.Side]++
 	}
 	var found []string
@@ -220,10 +222,10 @@ func few(list []Text, least map[string]int) []string {
 }
 
 // table has a line for each mark of each kind in each part: how far it tells the sides apart, and how far it may.
-func table(list []Text, bodies []string) []string {
+func table(texts []list.Text, bodies []string) []string {
 	var lines []string
 	for _, part := range parts {
-		for _, g := range groups(part, list, bodies) {
+		for _, g := range groups(part, texts, bodies) {
 			for _, m := range marks {
 				name := m.name[:strings.LastIndex(m.name, " ")]
 				lines = append(lines, fmt.Sprintf("%-14s  %-38s  %3.0f of %3.0f points", part+", "+g.kind, name, 100*apart(counts(g.people, m), counts(g.ai, m)), 100*allowed(len(g.people), len(g.ai))))

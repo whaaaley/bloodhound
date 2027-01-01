@@ -1,0 +1,36 @@
+// Score gives each text its score. It reads a JSON list of texts and prints a JSON list in the same order, for cant's yardstick.
+package main
+
+import (
+	"encoding/json"
+	"log"
+	"os"
+	"runtime"
+	"sync"
+
+	"github.com/whaaaley/cant/src/modules"
+)
+
+func main() {
+	log.SetFlags(0)
+	log.SetPrefix("score: ")
+	var texts []string
+	if err := json.NewDecoder(os.Stdin).Decode(&texts); err != nil {
+		log.Fatal(err)
+	}
+	out := make([]float64, len(texts))
+	var all sync.WaitGroup
+	// Half the processors, so the computer stays usable meanwhile.
+	workers := max(1, runtime.NumCPU()/2)
+	for w := range workers {
+		all.Go(func() {
+			for i := w; i < len(texts); i += workers {
+				out[i] = modules.Score(texts[i])
+			}
+		})
+	}
+	all.Wait()
+	if err := json.NewEncoder(os.Stdout).Encode(out); err != nil {
+		log.Fatal(err)
+	}
+}

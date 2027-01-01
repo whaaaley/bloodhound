@@ -5,45 +5,34 @@ import (
 	"flag"
 	"fmt"
 	"os"
-	"path/filepath"
+
+	"github.com/whaaaley/cant/bench/list"
 )
 
 func main() {
-	home, err := os.UserHomeDir()
-	stop(err)
-	path := flag.String("list", filepath.Join(home, ".local/share/cant/texts.tsv"), "the list")
+	path := flag.String("list", list.Path(), "the list")
 	flag.Parse()
 	if flag.NArg() != 1 || flag.Arg(0) != "check" && flag.Arg(0) != "counts" {
 		fmt.Fprintln(os.Stderr, "usage: scripts/texts [--list <path>] check|counts")
 		os.Exit(2)
 	}
-	file, err := os.ReadFile(*path)
+	texts, err := list.Load(*path)
 	stop(err)
-	list, err := parse(string(file))
-	stop(err)
-	folder := filepath.Dir(*path)
-	read := func(text Text) (string, error) {
-		from := filepath.Join(folder, "texts")
-		if text.Part == "sealed" || text.Part == "final" {
-			from = folder + "-" + text.Part
-		}
-		body, err := os.ReadFile(filepath.Join(from, text.File))
-		return string(body), err
-	}
+	read := func(text list.Text) (string, error) { return list.Read(*path, text) }
 	if flag.Arg(0) == "counts" {
-		bodies := make([]string, len(list))
-		for i, text := range list {
+		bodies := make([]string, len(texts))
+		for i, text := range texts {
 			bodies[i], err = read(text)
 			stop(err)
 		}
-		for _, line := range table(list, bodies) {
+		for _, line := range table(texts, bodies) {
 			fmt.Println(line)
 		}
 		return
 	}
-	found := check(list, read)
+	found := check(texts, read)
 	// One false alarm in 100 can only be told from two where a side has many texts.
-	found = append(found, few(list, map[string]int{"people": 1000, "ai": 300})...)
+	found = append(found, few(texts, map[string]int{"people": 1000, "ai": 300})...)
 	for _, reason := range found {
 		fmt.Println(reason)
 	}
@@ -52,7 +41,7 @@ func main() {
 	}
 	for _, part := range parts {
 		count := map[string]int{}
-		for _, text := range list {
+		for _, text := range texts {
 			if text.Part == part {
 				count[text.Side]++
 			}

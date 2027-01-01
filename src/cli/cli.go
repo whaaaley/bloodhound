@@ -57,15 +57,7 @@ func Run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		if err != nil {
 			return stop(err.Error(), "name a file that can be read")
 		}
-		fmt.Fprintf(stdout, "%.3f  %s\n", score(text), name)
+		fmt.Fprintf(stdout, "%.3f  %s\n", modules.Score(text), name)
 	}
 	return 0
-}
-
-func score(text string) float64 {
-	sum := 0.0
-	for _, module := range modules.All() {
-		sum += module.Score(text)
-	}
-	return sum
 }

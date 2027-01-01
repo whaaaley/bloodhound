@@ -6,11 +6,13 @@ import (
 	"fmt"
 	"strings"
 	"testing"
+
+	"github.com/whaaaley/cant/bench/list"
 )
 
 // made holds a made-up set: its list and what each file says.
 type made struct {
-	list  []Text
+	list  []list.Text
 	files map[string]string
 }
 
@@ -25,14 +27,14 @@ func fair() *made {
 			}
 			topic := fmt.Sprintf("%s-%d", part, i)
 			body := strings.Repeat("The boat left the harbor at noon. ", 10+i%7) + topic + "."
-			m.add(Text{File: topic + "-people.txt", Part: part, Side: "people", Source: "author-" + topic, Topic: topic, Kind: kind, Model: "-", Year: 2019}, body)
-			m.add(Text{File: topic + "-ai.txt", Part: part, Side: "ai", Source: "author-" + topic, Topic: topic, Kind: kind, Model: model, Year: 2026}, "Yes. "+body)
+			m.add(list.Text{File: topic + "-people.txt", Part: part, Side: "people", Source: "author-" + topic, Topic: topic, Kind: kind, Model: "-", Year: 2019}, body)
+			m.add(list.Text{File: topic + "-ai.txt", Part: part, Side: "ai", Source: "author-" + topic, Topic: topic, Kind: kind, Model: model, Year: 2026}, "Yes. "+body)
 		}
 	}
 	return m
 }
 
-func (m *made) add(text Text, body string) {
+func (m *made) add(text list.Text, body string) {
 	m.list = append(m.list, text)
 	m.write(len(m.list)-1, body)
 }
@@ -44,7 +46,7 @@ func (m *made) write(at int, body string) {
 	m.files[text.File] = body
 }
 
-func (m *made) read(text Text) (string, error) {
+func (m *made) read(text list.Text) (string, error) {
 	body, ok := m.files[text.File]
 	if !ok {
 		return "", errors.New("no such file")
@@ -145,26 +147,6 @@ func (m *made) alike() {
 		m.list[i].Kind = "news"
 		if m.list[i].Side == "ai" {
 			m.list[i].Model = "alpha"
-		}
-	}
-}
-
-func TestParseReadsTheList(t *testing.T) {
-	head := "file\tpart\tside\tsource\ttopic\tkind\tmodel\tyear\tlicense\twords\tsha256\n"
-	got, err := parse(head + "a.txt\tbuild\tpeople\tKim\tboats\tnews\t-\t2019\tMIT\t12\tabc\n")
-	want := Text{"a.txt", "build", "people", "Kim", "boats", "news", "-", 2019, "MIT", 12, "abc"}
-	if err != nil || len(got) != 1 || got[0] != want {
-		t.Fatalf("got %+v, %v", got, err)
-	}
-	for name, list := range map[string]string{
-		"another head":                  "file\tpart\n",
-		"a short line":                  head + "a.txt\tbuild\n",
-		"a wrong year":                  head + "a.txt\tbuild\tpeople\tKim\tboats\tnews\t-\tsoon\tMIT\t12\tabc\n",
-		"a wrong count":                 head + "a.txt\tbuild\tpeople\tKim\tboats\tnews\t-\t2019\tMIT\tfew\tabc\n",
-		"a path that leaves its folder": head + "../a.txt\tbuild\tpeople\tKim\tboats\tnews\t-\t2019\tMIT\t12\tabc\n",
-	} {
-		if _, err := parse(list); err == nil {
-			t.Errorf("%s was taken", name)
 		}
 	}
 }

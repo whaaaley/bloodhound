@@ -12,3 +12,12 @@ type Module interface {
 
 // All are the modules that are on, in the order they are shown.
 func All() []Module { return []Module{still.Module{}} }
+
+// Score adds up what each module that is on says about the text.
+func Score(text string) float64 {
+	sum := 0.0
+	for _, module := range All() {
+		sum += module.Score(text)
+	}
+	return sum
+}

@@ -1,4 +1,5 @@
-package main
+// Package list reads the list of texts, and the texts themselves.
+package list
 
 import (
 	"fmt"
@@ -18,8 +19,8 @@ type Text struct {
 	SHA256                                       string
 }
 
-// parse reads the list, whose first line names the columns.
-func parse(list string) ([]Text, error) {
+// Parse reads the list, whose first line names the columns.
+func Parse(list string) ([]Text, error) {
 	lines := strings.Split(strings.TrimRight(list, "\n"), "\n")
 	if lines[0] != head {
 		return nil, fmt.Errorf("line 1 has to name the columns: %s", strings.ReplaceAll(head, "\t", " "))

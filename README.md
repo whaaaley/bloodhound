@@ -67,7 +67,7 @@ A score is no proof of who wrote a text. It says how much the text reads like th
 
 ## Performance
 
-Not measured yet, since no module does anything. [Texts](docs/texts.md) says what it will be measured on.
+Not measured yet, since no module does anything. [Texts](docs/texts.md) says what it will be measured on, and [The yardstick](docs/yardstick.md) how.
 
 ## Compared with others
 
@@ -83,10 +83,23 @@ src/
     modules.go       the list of those that are on
     still/           the module that does nothing, which every other has to beat
 bench/
+  main.go            measures cant and recant against each other
+  answers.go         pairs each text with its answer
+  load.go            picks the texts of a part
+  load_edge.go       reads them and runs both tools over them
+  look_edge.go       prints the numbers of a part, and the pairs
+  move.go            words what a move found
+  move_edge.go       holds a new version against the last one
+  tools_edge.go      starts each version of both
+  main_test.go       its tests
+  list/              reads the list of texts
+  score/             gives many texts their score at once
   texts/             checks the texts that cant and recant are measured on
+  yard/              holds an old tool against a new one
 docs/
   modules.md         what a module is, and when it stays
   texts.md           which texts there are, and what the check refuses
+  yardstick.md       how the two tools are measured against each other
 AGENTS.md            links to this README, for coding agents
 CLAUDE.md            links to this README, for Claude Code
 .canon/              cant's rules, checked by canon
