@@ -52,11 +52,3 @@ func after(texts []yard.Text, r yard.Rewriter) []yard.Text {
 	}
 	return out
 }
-
-// pick draws 30 texts for the reader. The seed is everything that the rewriter makes of them, so only other writing gives another draw.
-func pick(texts []yard.Text, r yard.Rewriter) []yard.Text {
-	seed := digest(strings.Join(bodies(after(texts, r)), "\x00"))
-	drawn := slices.Clone(texts)
-	slices.SortFunc(drawn, func(a, b yard.Text) int { return strings.Compare(digest(seed+a.Body), digest(seed+b.Body)) })
-	return drawn[:min(30, len(drawn))]
-}

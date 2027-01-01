@@ -103,25 +103,35 @@ func TestACallThatFailsIsNotWrittenDown(t *testing.T) {
 	}
 }
 
-func TestTheReadersPairsChangeWithTheWritingAlone(t *testing.T) {
+func TestAReaderSeesTheSameTextsUntilTheyAreApproved(t *testing.T) {
 	var texts []yard.Text
 	for i := range 200 {
 		texts = append(texts, yard.Text{AI: true, Body: fmt.Sprintf("text %d", i)})
 	}
-	end := func(with string) yard.Rewriter { return func(s string) string { return s + with } }
-	a, again, b := pick(texts, end(".")), pick(texts, end(".")), pick(texts, end("!"))
-	same := 0
-	for i := range a {
-		if a[i] != again[i] {
-			t.Fatal("the same writing has two draws")
-		}
-		for _, other := range b {
-			if a[i] == other {
-				same++
-			}
+	all := func(yard.Text) bool { return true }
+	_, first := parseReaders("seed\tone\n").pick(texts, all)
+	_, other := parseReaders("seed\ttwo\n").pick(texts, all)
+	if len(first) != 30 || first[0] == other[0] && first[1] == other[1] {
+		t.Fatalf("%d texts, and the seed changes nothing", len(first))
+	}
+	file := "seed\tone\n"
+	seen := map[yard.Text]bool{}
+	for _, text := range first {
+		file += "text\t" + digest(text.Body) + "\n"
+		seen[text] = true
+	}
+	// Recant no longer changes them, and they are shown all the same.
+	again, fresh := parseReaders(file).pick(texts, func(yard.Text) bool { return false })
+	if len(again) != 30 || len(fresh) != 0 || !seen[again[0]] {
+		t.Fatalf("%d texts again, %d new", len(again), len(fresh))
+	}
+	_, next := parseReaders(file+"approved\n").pick(texts, all)
+	for _, text := range next {
+		if seen[text] {
+			t.Fatalf("%s is shown again after its approval", text.Body)
 		}
 	}
-	if len(a) != 30 || same > 15 {
-		t.Fatalf("%d pairs, %d of them in both draws", len(a), same)
+	if len(next) != 30 {
+		t.Fatalf("%d texts after the approval", len(next))
 	}
 }

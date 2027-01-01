@@ -58,4 +58,8 @@ People's texts have to stay nearly as they were: at most 2 words in 100 may diff
 
 ### What no rule sees
 
-A word can be exchanged for its opposite, such as "rose" for "fell", and every rule above still holds. So every fifth round a reader gets 30 texts before and after, without the scores, and says for each whether both say the same. What recant made of all texts draws the 30, so a new draw takes new writing. A module that changed one goes.
+A word can be exchanged for its opposite, such as "rose" for "fell", and every rule above still holds. 
+
+So every fifth round a reader gets 30 texts before and after, without the scores, and says for each whether both say the same. A module that changed one goes.
+
+The reader sees the same texts until all are approved, and then the next 30. Their order hangs on a seed in `read.tsv`, beside the list of texts, which stands in no code.

@@ -1,11 +1,11 @@
 package main
 
 import (
+	"crypto/rand"
 	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
-	"slices"
 	"strings"
 	"time"
 
@@ -93,8 +93,22 @@ func pairs(path string) error {
 	if err != nil {
 		return err
 	}
-	changed := slices.DeleteFunc(tune, func(t yard.Text) bool { return !t.AI || r(t.Body) == t.Body })
-	for i, t := range pick(changed, r) {
+	file := filepath.Join(filepath.Dir(path), "read.tsv")
+	known, err := os.ReadFile(file)
+	if os.IsNotExist(err) {
+		seed := "seed\t" + rand.Text() + "\n"
+		known, err = []byte(seed), os.WriteFile(file, []byte(seed), 0o600)
+	}
+	if err != nil {
+		return err
+	}
+	shown, fresh := parseReaders(string(known)).pick(tune, func(t yard.Text) bool { return t.AI && r(t.Body) != t.Body })
+	for _, t := range fresh {
+		if err := note(file, "text", digest(t.Body)); err != nil {
+			return err
+		}
+	}
+	for i, t := range shown {
 		fmt.Printf("# Pair %d\n\n## First\n\n%s\n## Second\n\n%s\n", i+1, t.Body, r(t.Body))
 	}
 	return nil
