@@ -37,7 +37,7 @@ func main() {
 		if err != nil {
 			log.Fatal(err)
 		}
-		texts = append(texts, text{clean.Text(body), t.Side == "ai", 1})
+		texts = append(texts, text{clean.Text(body), t.Side == "llm", 1})
 	}
 	suite, err := list.Suite(list.Path())
 	if err != nil {
@@ -61,17 +61,17 @@ func takes(t list.Text, named bool) bool {
 	return t.Part == "build" && list.Learns(t.Source) != named && !list.Measures(t.Topic)
 }
 
-// beside gives some texts of the suite. All together they count as much as the AI texts that are there already, so that neither way of asking a model drowns the other.
+// beside gives some texts of the suite. All together they count as much as the LLM texts that are there already, so that neither way of asking a model drowns the other.
 func beside(suite []list.Written, there []text) []text {
-	ai := 0
+	llm := 0
 	for _, t := range there {
-		if t.ai {
-			ai++
+		if t.llm {
+			llm++
 		}
 	}
 	more := make([]text, len(suite))
 	for i, t := range suite {
-		more[i] = text{clean.Text(t.Body), true, float64(ai) / float64(len(suite))}
+		more[i] = text{clean.Text(t.Body), true, float64(llm) / float64(len(suite))}
 	}
 	return more
 }

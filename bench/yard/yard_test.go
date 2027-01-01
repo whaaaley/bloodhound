@@ -7,23 +7,23 @@ import (
 	"testing"
 )
 
-// some gives 400 made-up texts by people and 200 by AI, two to a source. AI says "moreover" in most and "tapestry" in half of them.
+// some gives 400 made-up texts by people and 200 by LLMs, two to a source. LLM says "moreover" in most and "tapestry" in half of them.
 func some(name string) []Text {
 	var texts []Text
 	for i := range 600 {
-		ai := i%3 == 0
+		llm := i%3 == 0
 		body := fmt.Sprintf("The %s boat %d left the harbor with Mara on board. It did not come back before %d that day. She said \"it was late\" and went home.", name, i, 1900+i%90)
 		body += strings.Repeat(" The water was calm and the wind came from the north.", i%40)
-		if ai && i%4 != 0 {
+		if llm && i%4 != 0 {
 			body += " Moreover, the sea was calm."
 		}
-		if ai && i%2 == 0 {
+		if llm && i%2 == 0 {
 			body += " It was a tapestry of waves."
 		}
 		if i == 1 {
 			body += " Moreover, I was there."
 		}
-		texts = append(texts, Text{Source: fmt.Sprintf("%s-%d", name, i/6), AI: ai, Body: body})
+		texts = append(texts, Text{Source: fmt.Sprintf("%s-%d", name, i/6), LLM: llm, Body: body})
 	}
 	return texts
 }
@@ -50,13 +50,13 @@ func TestMeasureGivesHitsAndFalseAlarms(t *testing.T) {
 		t.Fatalf("got %d rows, want all texts and three lengths", len(rows))
 	}
 	all := rows[0]
-	if all.People != 400 || all.AI != 200 || math.Abs(all.Hits.Value-75) > 0.5 || all.False.Value > 1 {
+	if all.People != 400 || all.LLM != 200 || math.Abs(all.Hits.Value-75) > 0.5 || all.False.Value > 1 {
 		t.Fatalf("got %+v, want 75%% of 200 hit and at most 1%% of 400", all)
 	}
 	if all.Hits.Low >= all.Hits.Value || all.Hits.High <= all.Hits.Value || all.Hits.High-all.Hits.Low > 20 {
 		t.Fatalf("the range is %+v", all.Hits)
 	}
-	if n := rows[1].AI + rows[2].AI + rows[3].AI; n != 200 {
+	if n := rows[1].LLM + rows[2].LLM + rows[3].LLM; n != 200 {
 		t.Fatalf("the lengths hold %d of 200 texts", n)
 	}
 }
@@ -77,7 +77,7 @@ func TestABetterDetectorStays(t *testing.T) {
 func TestADetectorThatCheatsLoses(t *testing.T) {
 	known := map[string]bool{}
 	for _, text := range limit {
-		known[text.Body] = text.AI
+		known[text.Body] = text.LLM
 	}
 	cases := map[string]struct {
 		d    Detector
@@ -86,7 +86,7 @@ func TestADetectorThatCheatsLoses(t *testing.T) {
 		"calls everything slop": {func(string) float64 { return 1 }, "finds no more than before"},
 		"is as good as before":  {plain, "finds no more than before"},
 		"knows the limit's texts": {func(s string) float64 {
-			if ai, ok := known[s]; ok && !ai {
+			if llm, ok := known[s]; ok && !llm {
 				return 0
 			}
 			return 1
@@ -118,12 +118,12 @@ func lost(t *testing.T, v Verdict, want string) {
 func TestModelsGivesEachModelARowBesideAllPeople(t *testing.T) {
 	texts := some("models")
 	for i := range texts {
-		if texts[i].AI {
+		if texts[i].LLM {
 			texts[i].Model = []string{"alpha", "beta"}[i/3%2]
 		}
 	}
 	got := Models(limit, texts, plain)
-	if len(got) != 2 || got[0].Name != "alpha" || got[1].Name != "beta" || got[0].AI != 100 || got[0].People != 400 {
+	if len(got) != 2 || got[0].Name != "alpha" || got[1].Name != "beta" || got[0].LLM != 100 || got[0].People != 400 {
 		t.Fatalf("got %+v", got)
 	}
 }
@@ -147,7 +147,7 @@ func TestADrawWithoutAModelSaysNothingAboutIt(t *testing.T) {
 	for i := range texts {
 		texts[i].Model = "common"
 	}
-	texts = append(texts, Text{Source: "rare", AI: true, Model: "rare", Body: "Moreover, it was rare."})
+	texts = append(texts, Text{Source: "rare", LLM: true, Model: "rare", Body: "Moreover, it was rare."})
 	got := Models(limit, texts, plain)
 	if got[1].Name != "rare" || got[1].Hits != (Range{100, 100, 100}) {
 		t.Fatalf("got %+v", got[1])
@@ -156,12 +156,12 @@ func TestADrawWithoutAModelSaysNothingAboutIt(t *testing.T) {
 
 func TestADrawWithoutPeopleSetsNoLimit(t *testing.T) {
 	score := func(s string) float64 { return map[string]float64{"person": 1, "robot": 0.5, "tune": 0.5}[s] }
-	set := []Text{{Source: "a", Body: "person"}, {Source: "b", AI: true, Body: "robot"}}
-	got := Measure(set, []Text{{Source: "c", AI: true, Body: "tune"}}, score)[0]
+	set := []Text{{Source: "a", Body: "person"}, {Source: "b", LLM: true, Body: "robot"}}
+	got := Measure(set, []Text{{Source: "c", LLM: true, Body: "tune"}}, score)[0]
 	if got.Hits != (Range{}) {
 		t.Fatalf("got %q", got.Hits)
 	}
-	got = Measure(set[1:], []Text{{Source: "c", AI: true, Body: "tune"}}, score)[0]
+	got = Measure(set[1:], []Text{{Source: "c", LLM: true, Body: "tune"}}, score)[0]
 	if said := got.Hits.String(); said != " none" || !math.IsNaN(got.Hits.Value) {
 		t.Fatalf("got %q", said)
 	}

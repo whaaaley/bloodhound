@@ -12,7 +12,7 @@ import (
 
 var (
 	parts = []string{"build", "tune", "sealed", "final"}
-	sides = []string{"people", "ai"}
+	sides = []string{"people", "llm"}
 )
 
 // check returns a line for each reason to refuse the texts. Read gives a text's file.
@@ -82,7 +82,7 @@ func twoParts(texts []list.Text) []string {
 	return slices.Compact(found)
 }
 
-// alone finds each text by AI whose topic no text by people has in the same part.
+// alone finds each text by LLMs whose topic no text by people has in the same part.
 func alone(texts []list.Text) []string {
 	known := map[[2]string]bool{}
 	for _, text := range texts {
@@ -92,7 +92,7 @@ func alone(texts []list.Text) []string {
 	}
 	var found []string
 	for _, text := range texts {
-		if text.Side == "ai" && !known[[2]string{text.Part, text.Topic}] {
+		if text.Side == "llm" && !known[[2]string{text.Part, text.Topic}] {
 			found = append(found, fmt.Sprintf("%s has no text by people on its topic, %s", text.File, text.Topic))
 		}
 	}
@@ -101,7 +101,7 @@ func alone(texts []list.Text) []string {
 
 // compare holds the two sides of one part against each other: their kinds, then every mark.
 func compare(part string, texts []list.Text, bodies []string) []string {
-	said, kinds := map[string][]string{}, map[string]map[string]int{"people": {}, "ai": {}}
+	said, kinds := map[string][]string{}, map[string]map[string]int{"people": {}, "llm": {}}
 	all := map[string]bool{}
 	for i, text := range texts {
 		if text.Part != part || !slices.Contains(sides, text.Side) {
@@ -111,8 +111,8 @@ func compare(part string, texts []list.Text, bodies []string) []string {
 		kinds[text.Side][text.Kind]++
 		all[text.Kind] = true
 	}
-	people, ai := said["people"], said["ai"]
-	if len(people) == 0 && len(ai) == 0 {
+	people, llm := said["people"], said["llm"]
+	if len(people) == 0 && len(llm) == 0 {
 		return []string{part + " has no text"}
 	}
 	for _, side := range sides {
@@ -122,24 +122,24 @@ func compare(part string, texts []list.Text, bodies []string) []string {
 	}
 	var found []string
 	for kind := range all {
-		p, a := float64(kinds["people"][kind])/float64(len(people)), float64(kinds["ai"][kind])/float64(len(ai))
+		p, a := float64(kinds["people"][kind])/float64(len(people)), float64(kinds["llm"][kind])/float64(len(llm))
 		if p == 0 {
-			found = append(found, fmt.Sprintf("%s: ai alone has %s", part, kind))
+			found = append(found, fmt.Sprintf("%s: llm alone has %s", part, kind))
 		} else if a == 0 {
 			found = append(found, fmt.Sprintf("%s: people alone have %s", part, kind))
 		} else if p-a > 0.10 || a-p > 0.10 {
-			found = append(found, fmt.Sprintf("%s: %s is %.0f%% of people and %.0f%% of ai", part, kind, 100*p, 100*a))
+			found = append(found, fmt.Sprintf("%s: %s is %.0f%% of people and %.0f%% of llm", part, kind, 100*p, 100*a))
 		}
 	}
 	slices.Sort(found)
 	for _, m := range marks {
-		if by := apart(counts(people, m), counts(ai, m)); by > allowed(len(people), len(ai)) {
+		if by := apart(counts(people, m), counts(llm, m)); by > allowed(len(people), len(llm)) {
 			found = append(found, fmt.Sprintf("%s: %s the sides apart, by %.0f points", part, m.name, 100*by))
 		}
 	}
 	for _, g := range groups(part, texts, bodies) {
 		for _, m := range marks {
-			if by := apart(counts(g.people, m), counts(g.ai, m)); by > allowed(len(g.people), len(g.ai)) {
+			if by := apart(counts(g.people, m), counts(g.llm, m)); by > allowed(len(g.people), len(g.llm)) {
 				found = append(found, fmt.Sprintf("%s, %s: %s the sides apart, by %.0f points", part, g.kind, m.name, 100*by))
 			}
 		}
@@ -149,8 +149,8 @@ func compare(part string, texts []list.Text, bodies []string) []string {
 
 // group is the texts of one kind in one part, by side.
 type group struct {
-	kind       string
-	people, ai []string
+	kind        string
+	people, llm []string
 }
 
 // groups sorts one part by kind, and leaves out a kind that one side lacks.
@@ -163,15 +163,15 @@ func groups(part string, texts []list.Text, bodies []string) []group {
 		if by[text.Kind] == nil {
 			by[text.Kind] = &group{kind: text.Kind}
 		}
-		if text.Side == "ai" {
-			by[text.Kind].ai = append(by[text.Kind].ai, bodies[i])
+		if text.Side == "llm" {
+			by[text.Kind].llm = append(by[text.Kind].llm, bodies[i])
 		} else {
 			by[text.Kind].people = append(by[text.Kind].people, bodies[i])
 		}
 	}
 	var sorted []group
 	for _, kind := range slices.Sorted(maps.Keys(by)) {
-		if g := by[kind]; len(g.people) > 0 && len(g.ai) > 0 {
+		if g := by[kind]; len(g.people) > 0 && len(g.llm) > 0 {
 			sorted = append(sorted, *g)
 		}
 	}
@@ -228,7 +228,7 @@ func table(texts []list.Text, bodies []string) []string {
 		for _, g := range groups(part, texts, bodies) {
 			for _, m := range marks {
 				name := m.name[:strings.LastIndex(m.name, " ")]
-				lines = append(lines, fmt.Sprintf("%-14s  %-38s  %3.0f of %3.0f points", part+", "+g.kind, name, 100*apart(counts(g.people, m), counts(g.ai, m)), 100*allowed(len(g.people), len(g.ai))))
+				lines = append(lines, fmt.Sprintf("%-14s  %-38s  %3.0f of %3.0f points", part+", "+g.kind, name, 100*apart(counts(g.people, m), counts(g.llm, m)), 100*allowed(len(g.people), len(g.llm))))
 			}
 		}
 	}

@@ -21,7 +21,7 @@ func ask(path string) error {
 	return err
 }
 
-// outside measures such a detector by its answers, a JSON list of scores in the same order, higher for AI.
+// outside measures such a detector by its answers, a JSON list of scores in the same order, higher for an LLM.
 func outside(path, file string) error {
 	limit, texts, err := load(path, "both")
 	if err != nil {

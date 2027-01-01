@@ -1,6 +1,6 @@
 # bloodhound
 
-**Measures how much a text reads like an AI wrote it.**
+**Measures how much a text reads like an LLM wrote it.**
 
 Bloodhound gives each text one score, and names the models that may have written it, each with how sure it is. It asks no model, sends no text anywhere, and gives the same text the same answer.
 
@@ -8,7 +8,7 @@ Bloodhound gives each text one score, and names the models that may have written
 
 ### Install
 
-This repository is private. With [Go](https://go.dev/dl/) 1.27 or later, run this in a clone of it:
+With [Go](https://go.dev/dl/) 1.27 or later, run this in a clone of it:
 
 ```sh
 go install .
@@ -23,7 +23,7 @@ bloodhound README.md
 
 ## Background
 
-A bloodhound follows a scent a person can't smell. Every writer leaves one, an AI too: in its words, its letters and the rhythm of its sentences.
+A bloodhound follows a scent a person can't smell. Every writer leaves one, an LLM too: in its words, its letters and the rhythm of its sentences.
 
 ## Usage
 
@@ -31,7 +31,7 @@ A bloodhound follows a scent a person can't smell. Every writer leaves one, an A
 
 ```
 NAME
-    bloodhound - measures how much a text reads like an AI wrote it
+    bloodhound - measures how much a text reads like an LLM wrote it
 
 SYNOPSIS
     bloodhound [--json] <file>...
@@ -40,7 +40,7 @@ SYNOPSIS
     bloodhound help
 
 DESCRIPTION
-    Each file gets its score, higher for an AI's text, and its name.
+    Each file gets its score, higher for an LLM's text, and its name.
     Below stands every model, people among them, with how sure
     bloodhound is that it wrote the text. Together they are 100%.
 
@@ -70,7 +70,7 @@ Bloodhound first gives a text one plain look: straight quotes, and no badges, ta
 
 It then names every model it knows, with how sure it is. [Models](docs/models.md) says how it gets there.
 
-A score is no proof of who wrote a text. It says how much the text reads like the AI texts that bloodhound was measured on.
+A score is no proof of who wrote a text. It says how much the text reads like the LLM texts that bloodhound was measured on.
 
 ## Performance
 
@@ -155,7 +155,7 @@ Bloodhound is written in Go with its standard library alone. Files that end in `
 These were left out on purpose:
 
 - **Asking a model.** The same text has to give the same score, on any computer, without the network.
-- **Saying who wrote a text.** A score can be wrong, and a person can write like an AI.
+- **Saying who wrote a text.** A score can be wrong, and a person can write like an LLM.
 
 ## Common issues
 

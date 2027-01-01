@@ -12,7 +12,7 @@ import (
 
 type text struct {
 	body   string
-	ai     bool
+	llm    bool
 	counts float64
 }
 
@@ -21,7 +21,7 @@ const (
 	trust = 100 // tried from 1 to 300, flat above 30
 )
 
-// weigh gives the lines of weights.tsv: the start, then each piece that split finds, with how rare it is and how much it speaks for AI. Part is how much the module says beside the others.
+// weigh gives the lines of weights.tsv: the start, then each piece that split finds, with how rare it is and how much it speaks for an LLM. Part is how much the module says beside the others.
 func weigh(texts []text, split func(string) []string, part float64) string {
 	in := map[string]int{}
 	for _, t := range texts {
@@ -45,7 +45,7 @@ func weigh(texts []text, split func(string) []string, part float64) string {
 	}
 	examples := make([]example, len(texts))
 	for i, t := range texts {
-		examples[i].ai, examples[i].counts = t.ai, t.counts
+		examples[i].llm, examples[i].counts = t.llm, t.counts
 		values := tally.Values(split(t.body), func(piece string) float64 { return rare[piece] })
 		for _, piece := range slices.Sorted(maps.Keys(values)) {
 			examples[i].at = append(examples[i].at, at[piece])

@@ -47,12 +47,12 @@ func TestEachTextHasOneAnswer(t *testing.T) {
 }
 
 func TestTheOrderOfTheTextsTellsNothing(t *testing.T) {
-	var ai, people []yard.Text
+	var llm, people []yard.Text
 	for i := range 100 {
-		ai = append(ai, yard.Text{AI: true, Body: fmt.Sprintf("machine %d", i)})
+		llm = append(llm, yard.Text{LLM: true, Body: fmt.Sprintf("machine %d", i)})
 		people = append(people, yard.Text{Body: fmt.Sprintf("person %d", i)})
 	}
-	all := bodies(ai, people, ai)
+	all := bodies(llm, people, llm)
 	if len(all) != 200 {
 		t.Fatalf("%d texts, want each once", len(all))
 	}
@@ -63,7 +63,7 @@ func TestTheOrderOfTheTextsTellsNothing(t *testing.T) {
 		}
 	}
 	if first < 35 || first > 65 {
-		t.Fatalf("%d of the first 100 are by AI", first)
+		t.Fatalf("%d of the first 100 are by LLMs", first)
 	}
 }
 

@@ -13,13 +13,13 @@ const (
 	beatPart = 0.1 // of what it says, beside grams, since both see some of the same
 )
 
-// beat gives the lines of rhythm's weights.tsv: the start, then each value with what is usual, its spread and how much it speaks for AI.
+// beat gives the lines of rhythm's weights.tsv: the start, then each value with what is usual, its spread and how much it speaks for an LLM.
 func beat(texts []text) string {
 	size := len(rhythm.Names)
 	examples, rows := []example{}, [][]float64{}
 	for _, t := range texts {
 		if values := rhythm.Values(t.body); values != nil {
-			examples, rows = append(examples, example{ai: t.ai, counts: t.counts}), append(rows, values)
+			examples, rows = append(examples, example{llm: t.llm, counts: t.counts}), append(rows, values)
 		}
 	}
 	usual, spread := make([]float64, size), make([]float64, size)

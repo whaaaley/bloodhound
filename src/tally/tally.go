@@ -1,4 +1,4 @@
-// Package tally weighs the small pieces that a text is made of, by how much likelier AI or people write each.
+// Package tally weighs the small pieces that a text is made of, by how much likelier LLMs or people write each.
 package tally
 
 import (
@@ -9,7 +9,7 @@ import (
 	"strings"
 )
 
-// Weight is what one piece counts: how rare it is, and how much it speaks for AI, or below 0 for people.
+// Weight is what one piece counts: how rare it is, and how much it speaks for an LLM, or below 0 for people.
 type Weight struct{ Rare, Speaks float64 }
 
 // Table holds the weights of a module, and what an empty text would get.

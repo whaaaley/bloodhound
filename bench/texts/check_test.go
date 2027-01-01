@@ -28,7 +28,7 @@ func fair() *made {
 			topic := fmt.Sprintf("%s-%d", part, i)
 			body := strings.Repeat("The boat left the harbor at noon. ", 10+i%7) + topic + "."
 			m.add(list.Text{File: topic + "-people.txt", Part: part, Side: "people", Source: "author-" + topic, Topic: topic, Kind: kind, Model: "-", Year: 2019}, body)
-			m.add(list.Text{File: topic + "-ai.txt", Part: part, Side: "ai", Source: "author-" + topic, Topic: topic, Kind: kind, Model: model, Year: 2026}, "Yes. "+body)
+			m.add(list.Text{File: topic + "-ai.txt", Part: part, Side: "llm", Source: "author-" + topic, Topic: topic, Kind: kind, Model: model, Year: 2026}, "Yes. "+body)
 		}
 	}
 	return m
@@ -54,10 +54,10 @@ func (m *made) read(text list.Text) (string, error) {
 	return body, nil
 }
 
-// each changes the body of every text by AI in one part.
+// each changes the body of every text by LLMs in one part.
 func (m *made) each(part string, change func(string) string) {
 	for i, text := range m.list {
-		if text.Part == part && text.Side == "ai" {
+		if text.Part == part && text.Side == "llm" {
 			m.write(i, change(m.files[text.File]))
 		}
 	}
@@ -71,7 +71,7 @@ func TestCheckTakesAFairSet(t *testing.T) {
 }
 
 func TestCheckRefuses(t *testing.T) {
-	// The texts of build stand first in the list, people's before AI's, and those of tune start at 80.
+	// The texts of build stand first in the list, people's before LLM's, and those of tune start at 80.
 	cases := map[string]struct {
 		spoil func(*made)
 		want  string
@@ -85,16 +85,16 @@ func TestCheckRefuses(t *testing.T) {
 		"the same text twice":     {func(m *made) { m.write(2, m.files[m.list[0].File]) }, "build-1-people.txt says the same as build-0-people.txt"},
 		"an unknown part":         {func(m *made) { m.list[0].Part = "test" }, "build-0-people.txt is in no part: test"},
 		"an unknown side":         {func(m *made) { m.list[0].Side = "robot" }, "build-0-people.txt is on no side: robot"},
-		"a kind on one side":      {func(m *made) { m.kind("build", "ai", 40, "story") }, "build: ai alone has story"},
-		"far more of a kind":      {func(m *made) { m.kind("build", "ai", 30, "story"); m.kind("build", "people", 4, "story") }, "build: story is 10% of people and 75% of ai"},
-		"longer texts by AI":      {func(m *made) { m.each("tune", func(s string) string { return s + strings.Repeat(" So it did.", 12) }) }, "tune: words tell the sides apart"},
-		"headings by AI alone":    {func(m *made) { m.each("tune", func(s string) string { return "# Boats\n\n" + s }) }, "tune: headings tell the sides apart"},
-		"lists by AI alone":       {func(m *made) { m.each("tune", func(s string) string { return s + "\n\n- It left." }) }, "tune: list lines tell the sides apart"},
-		"bold by AI alone":        {func(m *made) { m.each("tune", func(s string) string { return s + "\n\n**It left.**" }) }, "tune: bold tells the sides apart"},
+		"a kind on one side":      {func(m *made) { m.kind("build", "llm", 40, "story") }, "build: llm alone has story"},
+		"far more of a kind":      {func(m *made) { m.kind("build", "llm", 30, "story"); m.kind("build", "people", 4, "story") }, "build: story is 10% of people and 75% of llm"},
+		"longer texts by LLMs":    {func(m *made) { m.each("tune", func(s string) string { return s + strings.Repeat(" So it did.", 12) }) }, "tune: words tell the sides apart"},
+		"headings by LLMs alone":  {func(m *made) { m.each("tune", func(s string) string { return "# Boats\n\n" + s }) }, "tune: headings tell the sides apart"},
+		"lists by LLMs alone":     {func(m *made) { m.each("tune", func(s string) string { return s + "\n\n- It left." }) }, "tune: list lines tell the sides apart"},
+		"bold by LLMs alone":      {func(m *made) { m.each("tune", func(s string) string { return s + "\n\n**It left.**" }) }, "tune: bold tells the sides apart"},
 		"spaces before commas":    {func(m *made) { m.each("tune", func(s string) string { return strings.ReplaceAll(s, ".", " .") }) }, "tune: spaces before a comma or period tell the sides apart"},
 		"texts cut off":           {func(m *made) { m.each("tune", func(s string) string { return s + " And then the" }) }, "tune: an end without a period tells the sides apart"},
 		"curly quotes":            {func(m *made) { m.each("sealed", func(s string) string { return s + " It wasn’t late." }) }, "sealed: curly quotes tell the sides apart"},
-		"more paragraphs by AI":   {func(m *made) { m.each("tune", func(s string) string { return strings.ReplaceAll(s, ". ", ".\n\n") }) }, "tune: paragraphs tell the sides apart"},
+		"more paragraphs by LLMs": {func(m *made) { m.each("tune", func(s string) string { return strings.ReplaceAll(s, ". ", ".\n\n") }) }, "tune: paragraphs tell the sides apart"},
 		"one country's spelling": {func(m *made) {
 			m.each("tune", func(s string) string { return strings.ReplaceAll(s, "harbor", "harbour") })
 		}, "tune: British spellings tell the sides apart"},
@@ -103,11 +103,11 @@ func TestCheckRefuses(t *testing.T) {
 		"italics":                  {func(m *made) { m.each("tune", func(s string) string { return "*So* it was. " + s }) }, "tune: italics tell the sides apart"},
 		"tables and formulas":      {func(m *made) { m.each("tune", func(s string) string { return s + "\n\n| $x$ | 1 |." }) }, "tune: tables and formulas tell the sides apart"},
 		"figures on one side":      {func(m *made) { m.each("tune", func(s string) string { return "In 1997, 30 of 41 left. " + s }) }, "tune: numbers tell the sides apart"},
-		"a topic of AI's alone":    {func(m *made) { m.list[1].Topic = "ships" }, "build-0-ai.txt has no text by people on its topic, ships"},
+		"a topic of LLMs' alone":   {func(m *made) { m.list[1].Topic = "ships" }, "build-0-ai.txt has no text by people on its topic, ships"},
 		"nothing of its own":       {func(m *made) { m.alike() }, "sealed has no model of its own"},
 		"no kind of its own":       {func(m *made) { m.alike() }, "sealed has no kind of its own"},
-		"a last part like sealed":  {func(m *made) { m.kind("final", "people", 40, "letter"); m.kind("final", "ai", 40, "letter") }, "final has no kind of its own"},
-		"a part without one side":  {func(m *made) { m.list = m.list[:1] }, "build has no text by ai"},
+		"a last part like sealed":  {func(m *made) { m.kind("final", "people", 40, "letter"); m.kind("final", "llm", 40, "letter") }, "final has no kind of its own"},
+		"a part without one side":  {func(m *made) { m.list = m.list[:1] }, "build has no text by llm"},
 		"a list without any texts": {func(m *made) { m.list = nil }, "the list is empty"},
 	}
 	for name, c := range cases {
@@ -122,7 +122,7 @@ func TestCheckRefuses(t *testing.T) {
 	}
 }
 
-// letters gives people's sealed letters a link and AI's sealed news one, so that the whole part looks even.
+// letters gives people's sealed letters a link and LLM's sealed news one, so that the whole part looks even.
 func (m *made) letters() {
 	for i, text := range m.list {
 		if text.Part == "sealed" && (text.Kind == "letter") == (text.Side == "people") {
@@ -145,7 +145,7 @@ func (m *made) kind(part, side string, count int, kind string) {
 func (m *made) alike() {
 	for i := range m.list {
 		m.list[i].Kind = "news"
-		if m.list[i].Side == "ai" {
+		if m.list[i].Side == "llm" {
 			m.list[i].Model = "alpha"
 		}
 	}
@@ -153,8 +153,8 @@ func (m *made) alike() {
 
 func TestFewAsksForEnoughTextsOfEachSide(t *testing.T) {
 	m := fair()
-	got := few(m.list, map[string]int{"people": 40, "ai": 41})
-	want := []string{"build has 40 texts by ai, not 41", "tune has 40 texts by ai, not 41", "sealed has 40 texts by ai, not 41", "final has 40 texts by ai, not 41"}
+	got := few(m.list, map[string]int{"people": 40, "llm": 41})
+	want := []string{"build has 40 texts by llm, not 41", "tune has 40 texts by llm, not 41", "sealed has 40 texts by llm, not 41", "final has 40 texts by llm, not 41"}
 	if strings.Join(got, "\n") != strings.Join(want, "\n") {
 		t.Fatalf("got %q", got)
 	}

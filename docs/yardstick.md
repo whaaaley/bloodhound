@@ -23,7 +23,7 @@ It comes from one half of build, split by source. Modules learn from the other h
 
 ## The numbers
 
-- **Hit rate:** how many of 100 AI texts are flagged. Higher is better.
+- **Hit rate:** how many of 100 LLM texts are flagged. Higher is better.
 - **False alarms:** how many of 100 people's texts are flagged. Lower is better, and about 1 is expected.
 
 With each comes its range:

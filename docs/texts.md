@@ -39,7 +39,7 @@ Tabs stand between the columns, and the first line names them.
 | --- | --- |
 | `file` | the path inside the folder of its part |
 | `part` | `build`, `tune`, `sealed` or `final` |
-| `side` | `people` or `ai` |
+| `side` | `people` or `llm` |
 | `source` | the author, project or page the people's text came from |
 | `topic` | what it is about, the same for a text and its counterparts |
 | `kind` | such as `news`, `readme` or `story` |
@@ -52,7 +52,7 @@ Tabs stand between the columns, and the first line names them.
 ## What the check refuses
 
 - A source or a topic that stands in two parts, since a module could know it already.
-- A text by AI without one by people on the same topic in its part.
+- A text by an LLM without one by people on the same topic in its part.
 - A text by people from 2022 or later, since a model could have written it.
 
 A file or a part is refused too:
@@ -60,13 +60,13 @@ A file or a part is refused too:
 - A file that is missing, changed or there twice.
 - A kind that only one side of a part has, or that one side has far more of.
 - A sealed or final part without a model and a kind of its own.
-- A part with fewer than 1,000 texts by people or 300 by AI.
+- A part with fewer than 1,000 texts by people or 300 by LLMs.
 
 ### When two sides differ
 
 Nothing but the writer may tell the two sides of a part apart, nor those of one kind in it. A mark is something one can count without reading, such as the length or a part of the format.
 
-For each mark, the check looks for the limit that parts the two sides best. With none, people and AI would stand on both sides of it in the same shares. The check refuses a mark whose shares differ by more than 10 points and what chance gives for that many texts.
+For each mark, the check looks for the limit that parts the two sides best. With none, people and LLMs would stand on both sides of it in the same shares. The check refuses a mark whose shares differ by more than 10 points and what chance gives for that many texts.
 
 The marks are:
 

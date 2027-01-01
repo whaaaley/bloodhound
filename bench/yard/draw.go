@@ -10,7 +10,7 @@ const draws = 1000
 // scored is what the yardstick keeps of a text.
 type scored struct {
 	source int
-	ai     bool
+	llm    bool
 	out    bool // left out of the count, though its source is drawn
 	score  float64
 }
@@ -22,7 +22,7 @@ func score(texts []Text, d Detector) []scored {
 		if _, ok := sources[t.Source]; !ok {
 			sources[t.Source] = len(sources)
 		}
-		all[i] = scored{source: sources[t.Source], ai: t.AI, score: d(t.Body)}
+		all[i] = scored{source: sources[t.Source], llm: t.LLM, score: d(t.Body)}
 	}
 	return all
 }
@@ -32,7 +32,7 @@ func border(set []scored, times []float64) float64 {
 	type person struct{ score, times float64 }
 	people, total := make([]person, 0, len(set)), 0.0
 	for _, s := range set {
-		if n := times[s.source]; !s.ai && n > 0 {
+		if n := times[s.source]; !s.llm && n > 0 {
 			people = append(people, person{s.score, n})
 			total += n
 		}
@@ -62,10 +62,10 @@ func border(set []scored, times []float64) float64 {
 }
 
 // share is how many of 100 texts on one side lie above the limit, and no number where none was drawn or no limit stands.
-func share(set []scored, times []float64, limit float64, ai bool) float64 {
+func share(set []scored, times []float64, limit float64, llm bool) float64 {
 	above, total := 0.0, 0.0
 	for _, s := range set {
-		if s.ai != ai || s.out {
+		if s.llm != llm || s.out {
 			continue
 		}
 		total += times[s.source]

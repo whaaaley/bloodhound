@@ -30,14 +30,14 @@ func guessed(suite, tune []yard.Text) string {
 	var held, other, people []named
 	by, makers := map[string][]named{}, map[string][]named{}
 	for _, t := range suite {
-		if t.AI {
+		if t.LLM {
 			one := named{t.Model, models.Guess(t.Body)}
 			held, by[t.Model] = append(held, one), append(by[t.Model], one)
 			makers[maker(t.Model)] = append(makers[maker(t.Model)], one)
 		}
 	}
 	for _, t := range tune {
-		if !t.AI {
+		if !t.LLM {
 			people = append(people, named{models.People, models.Guess(t.Body)})
 		} else if by[t.Model] != nil {
 			other = append(other, named{t.Model, models.Guess(t.Body)})

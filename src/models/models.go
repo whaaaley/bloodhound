@@ -27,12 +27,12 @@ type Sure struct {
 	Percent int
 }
 
-// AI turns a score into how sure it is that an AI wrote the text.
-type AI struct{ Slope, Start float64 }
+// LLM turns a score into how sure it is that an LLM wrote the text.
+type LLM struct{ Slope, Start float64 }
 
 // Table holds what tells the models apart.
 type Table struct {
-	AI     AI
+	LLM    LLM
 	Names  []string
 	Sharp  float64
 	Starts []float64
@@ -51,10 +51,10 @@ func Guess(text string) []Sure {
 		return nil
 	}
 	t := table()
-	ai := 1 / (1 + math.Exp(-t.AI.Slope*modules.Score(text)-t.AI.Start))
-	names, shares := []string{People}, []float64{1 - ai}
+	llm := 1 / (1 + math.Exp(-t.LLM.Slope*modules.Score(text)-t.LLM.Start))
+	names, shares := []string{People}, []float64{1 - llm}
 	for i, share := range Shares(t.Speak(clean.Text(text)), t.Sharp) {
-		names, shares = append(names, t.Names[i]), append(shares, ai*share)
+		names, shares = append(names, t.Names[i]), append(shares, llm*share)
 	}
 	return percents(names, shares)
 }
@@ -147,8 +147,8 @@ func Read(file string) Table {
 	for line := range strings.Lines(file) {
 		v := strings.Split(strings.TrimSuffix(line, "\n"), "\t")
 		switch {
-		case t.AI == AI{}:
-			t.AI = AI{number(v[0]), number(v[1])}
+		case t.LLM == LLM{}:
+			t.LLM = LLM{number(v[0]), number(v[1])}
 		case t.Sharp == 0:
 			t.Sharp = number(v[0])
 		case t.Names == nil:

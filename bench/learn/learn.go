@@ -9,7 +9,7 @@ import (
 type example struct {
 	at     []int
 	values []float64
-	ai     bool
+	llm    bool
 	counts float64 // how much it counts beside the others of its side
 }
 
@@ -19,9 +19,9 @@ type example struct {
 func learn(examples []example, size int, trust float64) (weights []float64, start float64) {
 	side := map[bool]float64{}
 	for _, e := range examples {
-		side[e.ai] += e.counts
+		side[e.llm] += e.counts
 	}
-	share := func(e example) float64 { return e.counts * trust * float64(len(examples)) / (2 * side[e.ai]) }
+	share := func(e example) float64 { return e.counts * trust * float64(len(examples)) / (2 * side[e.llm]) }
 	// The last place is the start, which nothing pulls to 0.
 	now, last := make([]float64, size+1), make([]float64, size+1)
 	slope := make([]float64, size+1)
@@ -45,7 +45,7 @@ func learn(examples []example, size int, trust float64) (weights []float64, star
 		slope[size] = 0
 		for _, e := range examples {
 			sum, want := point[size], -1.0
-			if e.ai {
+			if e.llm {
 				want = 1
 			}
 			for k, i := range e.at {

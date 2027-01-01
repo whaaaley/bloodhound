@@ -21,7 +21,7 @@ var Names = slices.Concat(
 	[]string{"sentence", "sentence spread", "sentence unevenness", "sentence jump", "paragraph", "paragraph unevenness", "different words", "word", "longest sentence", "shortest sentence"},
 	signs, endings)
 
-// Weight says what is usual for one value, and how much it speaks for AI to be above that.
+// Weight says what is usual for one value, and how much it speaks for an LLM to be above that.
 type Weight struct{ Usual, Spread, Speaks float64 }
 
 //go:embed weights.tsv

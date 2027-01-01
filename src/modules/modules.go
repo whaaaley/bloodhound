@@ -8,10 +8,10 @@ import (
 	"github.com/whaaaley/bloodhound/src/modules/rhythm"
 )
 
-// Module is one way to tell an AI's text from a person's. It reads the whole text and never another module.
+// Module is one way to tell an LLM's text from a person's. It reads the whole text and never another module.
 type Module interface {
 	Name() string
-	// Score is higher the more the text reads like an AI's, and 0 where the module can't tell.
+	// Score is higher the more the text reads like an LLM's, and 0 where the module can't tell.
 	Score(text string) float64
 }
 

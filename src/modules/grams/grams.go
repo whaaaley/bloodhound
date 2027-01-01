@@ -1,4 +1,4 @@
-// Package grams scores the single words and signs of a text and each two that stand together, by how much likelier AI or people write them.
+// Package grams scores the single words and signs of a text and each two that stand together, by how much likelier LLMs or people write them.
 package grams
 
 import (

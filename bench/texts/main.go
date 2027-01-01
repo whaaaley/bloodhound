@@ -32,7 +32,7 @@ func main() {
 	}
 	found := check(texts, read)
 	// One false alarm in 100 can only be told from two where a side has many texts.
-	found = append(found, few(texts, map[string]int{"people": 1000, "ai": 300})...)
+	found = append(found, few(texts, map[string]int{"people": 1000, "llm": 300})...)
 	for _, reason := range found {
 		fmt.Println(reason)
 	}
@@ -46,7 +46,7 @@ func main() {
 				count[text.Side]++
 			}
 		}
-		fmt.Printf("%-6s  %4d by people  %4d by ai\n", part, count["people"], count["ai"])
+		fmt.Printf("%-6s  %4d by people  %4d by llm\n", part, count["people"], count["llm"])
 	}
 }
 

@@ -8,7 +8,7 @@ import (
 )
 
 const page = `NAME
-    bloodhound - measures how much a text reads like an AI wrote it
+    bloodhound - measures how much a text reads like an LLM wrote it
 
 SYNOPSIS
     bloodhound [--json] <file>...
@@ -17,7 +17,7 @@ SYNOPSIS
     bloodhound help
 
 DESCRIPTION
-    Each file gets its score, higher for an AI's text, and its name.
+    Each file gets its score, higher for an LLM's text, and its name.
     Below stands every model, people among them, with how sure
     bloodhound is that it wrote the text. Together they are 100%.
 

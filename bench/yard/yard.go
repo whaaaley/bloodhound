@@ -11,11 +11,11 @@ import (
 // Text is one text whose writer is known.
 type Text struct {
 	Source, Model string
-	AI            bool
+	LLM           bool
 	Body          string
 }
 
-// Detector gives a text a score, higher the more it reads like an AI's.
+// Detector gives a text a score, higher the more it reads like an LLM's.
 type Detector func(string) float64
 
 // Range is a number and where it lies in 95 of 100 draws, in points of 100.
@@ -32,7 +32,7 @@ func (r Range) String() string {
 // Row is what a detector does on some of the texts.
 type Row struct {
 	Name        string
-	People, AI  int
+	People, LLM int
 	Hits, False Range
 	// Even is the hit rate at the limit where the people of all these texts have 1% false alarms, which makes detectors comparable.
 	Even Range
@@ -59,7 +59,7 @@ func Measure(limit, texts []Text, d Detector) []Row {
 func Models(limit, texts []Text, d Detector) []Row {
 	var names []string
 	for _, t := range texts {
-		if t.AI {
+		if t.LLM {
 			names = append(names, t.Model)
 		}
 	}
@@ -67,7 +67,7 @@ func Models(limit, texts []Text, d Detector) []Row {
 	names = slices.Compact(names)
 	takes := make([]func(Text) bool, len(names))
 	for i, name := range names {
-		takes[i] = func(t Text) bool { return !t.AI || t.Model == name }
+		takes[i] = func(t Text) bool { return !t.LLM || t.Model == name }
 	}
 	return rows(limit, texts, d, names, takes)
 }
@@ -80,8 +80,8 @@ func rows(limit, texts []Text, d Detector, names []string, takes []func(Text) bo
 		out[i].Name = names[i]
 		for j := range some {
 			some[j].out = !take(texts[j])
-			if !some[j].out && some[j].ai {
-				out[i].AI++
+			if !some[j].out && some[j].llm {
+				out[i].LLM++
 			} else if !some[j].out {
 				out[i].People++
 			}

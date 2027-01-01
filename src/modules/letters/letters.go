@@ -1,4 +1,4 @@
-// Package letters scores each run of two to four letters and signs, across words too, by how much likelier AI or people write it.
+// Package letters scores each run of two to four letters and signs, across words too, by how much likelier LLMs or people write it.
 package letters
 
 import (

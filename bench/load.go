@@ -10,7 +10,7 @@ import (
 	"github.com/whaaaley/bloodhound/bench/yard"
 )
 
-// choose gives the texts that set the limit, and those of one part. The suite has AI texts alone, so the people of tune stand beside it.
+// choose gives the texts that set the limit, and those of one part. The suite has LLM texts alone, so the people of tune stand beside it.
 func choose(all []list.Text, part string) (limit, texts []list.Text) {
 	for _, t := range all {
 		if t.Part == "build" && !list.Learns(t.Source) {
@@ -27,7 +27,7 @@ func measures(suite []list.Written) []yard.Text {
 	var texts []yard.Text
 	for _, t := range suite {
 		if list.Measures(t.Topic) {
-			texts = append(texts, yard.Text{Source: t.Topic, Model: t.Model, AI: true, Body: t.Body})
+			texts = append(texts, yard.Text{Source: t.Topic, Model: t.Model, LLM: true, Body: t.Body})
 		}
 	}
 	return texts

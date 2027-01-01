@@ -20,7 +20,7 @@ const (
 	lanes  = 8     // texts read at once, always as many, so that the sums stay the same
 )
 
-// tell writes the file of src/models: how a score becomes a share of AI, how sharp the models are told apart, then each piece with what it speaks for.
+// tell writes the file of src/models: how a score becomes a share of LLMs, how sharp the models are told apart, then each piece with what it speaks for.
 func tell(suite []list.Written, held []text) string {
 	var learns, sharpens []list.Written
 	for _, t := range suite {
@@ -40,7 +40,7 @@ func tell(suite []list.Written, held []text) string {
 	return head + fmt.Sprintf("%.2f\n", sharp) + separate(append(learns, sharpens...))
 }
 
-// share finds how sure a score makes it that an AI wrote the text, both sides counted the same.
+// share finds how sure a score makes it that an LLM wrote the text, both sides counted the same.
 func share(texts []text) (slope, start float64) {
 	scores, most := make([]float64, len(texts)), 0.0
 	for i, t := range texts {
@@ -49,7 +49,7 @@ func share(texts []text) (slope, start float64) {
 	}
 	examples := make([]example, len(texts))
 	for i, t := range texts {
-		examples[i] = example{[]int{0}, []float64{scores[i] / most}, t.ai, t.counts}
+		examples[i] = example{[]int{0}, []float64{scores[i] / most}, t.llm, t.counts}
 	}
 	weights, start := learn(examples, 1, 100)
 	return weights[0] / most, start
