@@ -20,6 +20,8 @@ func hits(pattern string) func(string) int {
 
 var marks = []mark{
 	{"words tell", func(body string) int { return len(strings.Fields(body)) }},
+	{"paragraphs tell", hits(`\S\n\n+\S`)},
+	{"British spellings tell", hits(`(?i)\b(?:\pL+(?:isation|ised|ising|ogue)|(?:colou|behaviou|favou|honou|labou|harbou|neighbou|humou|rumou)r\pL*|centres?|metres?|theatres?|defence|licence|grey|whilst|travell\pL+|cancell(?:ed|ing))\b`)},
 	{"headings tell", hits(`(?m)^#{1,6} |^(?:=|-){3,}$`)},
 	{"list lines tell", hits(`(?m)^\s*(?:[-*+•]|\d+[.)]) `)},
 	{"bold tells", hits(`\*\*[^*\n]+\*\*|__[^_\n]+__`)},

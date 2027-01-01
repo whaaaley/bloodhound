@@ -13,8 +13,8 @@ func main() {
 	stop(err)
 	path := flag.String("list", filepath.Join(home, ".local/share/cant/texts.tsv"), "the list")
 	flag.Parse()
-	if flag.Arg(0) != "check" || flag.NArg() != 1 {
-		fmt.Fprintln(os.Stderr, "usage: scripts/texts [--list <path>] check")
+	if flag.NArg() != 1 || flag.Arg(0) != "check" && flag.Arg(0) != "counts" {
+		fmt.Fprintln(os.Stderr, "usage: scripts/texts [--list <path>] check|counts")
 		os.Exit(2)
 	}
 	file, err := os.ReadFile(*path)
@@ -22,14 +22,26 @@ func main() {
 	list, err := parse(string(file))
 	stop(err)
 	folder := filepath.Dir(*path)
-	found := check(list, func(text Text) (string, error) {
+	read := func(text Text) (string, error) {
 		from := filepath.Join(folder, "texts")
 		if text.Part == "sealed" || text.Part == "final" {
 			from = folder + "-" + text.Part
 		}
 		body, err := os.ReadFile(filepath.Join(from, text.File))
 		return string(body), err
-	})
+	}
+	if flag.Arg(0) == "counts" {
+		bodies := make([]string, len(list))
+		for i, text := range list {
+			bodies[i], err = read(text)
+			stop(err)
+		}
+		for _, line := range table(list, bodies) {
+			fmt.Println(line)
+		}
+		return
+	}
+	found := check(list, read)
 	// One false alarm in 100 can only be told from two where a side has many texts.
 	found = append(found, few(list, map[string]int{"people": 1000, "ai": 300})...)
 	for _, reason := range found {

@@ -71,7 +71,10 @@ The marks are:
 
 - the number of words
 - headings, list lines, bold, code and links
-- wrapped lines
+- paragraphs and wrapped lines
+- British spellings
 - spaces before a comma or period, and doubled spaces
 - curly quotes and double dashes
 - an end without a period
+
+`scripts/texts counts` prints each mark of each part, with how far the sides stand apart and how far they may. It shows no text, so it's the way to look at the sealed and the final part.

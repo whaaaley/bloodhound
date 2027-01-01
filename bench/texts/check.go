@@ -162,3 +162,22 @@ func few(list []Text, least map[string]int) []string {
 	}
 	return found
 }
+
+// table has a line for each mark of each part: how far it tells the sides apart, and how far it may.
+func table(list []Text, bodies []string) []string {
+	var lines []string
+	for _, part := range parts {
+		said := map[string][]string{}
+		for i, text := range list {
+			if text.Part == part {
+				said[text.Side] = append(said[text.Side], bodies[i])
+			}
+		}
+		people, ai := said["people"], said["ai"]
+		for _, m := range marks {
+			name := m.name[:strings.LastIndex(m.name, " ")]
+			lines = append(lines, fmt.Sprintf("%-6s  %-38s  %3.0f of %3.0f points", part, name, 100*apart(counts(people, m), counts(ai, m)), 100*allowed(len(people), len(ai))))
+		}
+	}
+	return lines
+}
