@@ -23,7 +23,7 @@ cant README.md
 
 ## Background
 
-Cant is empty talk in stock phrases. Its opponent is [recant](https://github.com/whaaaley/recant), which takes it out of a text. Each is measured by the other.
+Cant is empty talk in stock phrases.
 
 ## Usage
 
@@ -82,27 +82,26 @@ src/
     grams/           words, signs and neighboring pairs, weighed by who writes them
     rhythm/          how even sentences are, and which signs and endings they use
 bench/
-  main.go            measures cant and recant against each other
+  main.go            measures cant
   answers.go         pairs each text with its answer
   load.go            picks the texts of a part
-  load_edge.go       reads them and runs both tools over them
-  look_edge.go       prints the numbers of a part, and the pairs
+  load_edge.go       reads them and runs cant over them
+  look_edge.go       prints the numbers of a part
   move.go            words what a move found
   move_edge.go       holds a new version against the last one
   outside_edge.go    measures a detector that isn't ours
-  readers.go         picks the texts that a reader judges
   table.go           lays the numbers out
-  tools_edge.go      starts each version of both
+  tools_edge.go      starts each version
   main_test.go       its tests
   learn/             finds the weights of a module in the build texts
   list/              reads the list of texts
   score/             gives many texts their score at once
-  texts/             checks the texts that cant and recant are measured on
-  yard/              holds an old tool against a new one
+  texts/             checks the texts that cant is measured on
+  yard/              holds an old version against a new one
 docs/
   modules.md         what a module is, and when it stays
   texts.md           which texts there are, and what the check refuses
-  yardstick.md       how the two tools are measured against each other
+  yardstick.md       how a new version is measured against the last
 AGENTS.md            links to this README, for coding agents
 CLAUDE.md            links to this README, for Claude Code
 .canon/              cant's rules, checked by canon

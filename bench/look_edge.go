@@ -1,7 +1,6 @@
 package main
 
 import (
-	"crypto/rand"
 	"errors"
 	"fmt"
 	"os"
@@ -22,18 +21,14 @@ func look(path, part string) error {
 	if part == "final" && strings.Contains("\n"+string(file), "\nfinal\t") {
 		return errors.New("the final part was opened before, and it counts only once")
 	}
-	columns := []string{part, time.Now().Format("2006-01-02 15:04")}
-	for _, project := range []string{cant, recant} {
-		if dirty, err := git(project, "status", "--porcelain"); err != nil || dirty != "" {
-			return fmt.Errorf("commit or take back what is open in %s first", project)
-		}
-		commit, err := git(project, "rev-parse", "--short", "HEAD")
-		if err != nil {
-			return err
-		}
-		columns = append(columns, commit)
+	if dirty, err := git("status", "--porcelain"); err != nil || dirty != "" {
+		return errors.New("commit or take back what is open first")
 	}
-	return record(path, part, columns)
+	commit, err := git("rev-parse", "--short", "HEAD")
+	if err != nil {
+		return err
+	}
+	return record(path, part, []string{part, time.Now().Format("2006-01-02 15:04"), commit})
 }
 
 // record shows a part and writes the call down, which counts only once the numbers are there.
@@ -49,61 +44,21 @@ func record(path, part string, columns []string) error {
 	return nil
 }
 
-// totals gives the numbers of a part, before recant and after it.
+// totals gives the numbers of a part.
 func totals(path, part string) (string, error) {
 	limit, texts, err := load(path, part)
 	if err != nil {
 		return "", err
 	}
-	r, err := writer(recant, texts)
+	d, err := reader(".", limit, texts)
 	if err != nil {
 		return "", err
 	}
-	rewritten := after(texts, r)
-	d, err := reader(cant, limit, texts, rewritten)
-	if err != nil {
-		return "", err
-	}
-	said := ""
-	for _, set := range []struct {
-		name  string
-		texts []yard.Text
-	}{{"as written", texts}, {"after recant", rewritten}} {
-		said += table(set.name, append(yard.Measure(limit, set.texts, d), yard.Models(limit, set.texts, d)...))
-	}
-	return said, nil
+	return table(part, append(yard.Measure(limit, texts, d), yard.Models(limit, texts, d)...)), nil
 }
 
 func show(path, part string) error {
 	said, err := totals(path, part)
 	fmt.Print(said)
 	return err
-}
-
-// pairs prints 30 texts by AI of tune beside what recant made of them, for a reader who judges whether both say the same.
-func pairs(path string) error {
-	_, tune, err := load(path, "tune")
-	if err != nil {
-		return err
-	}
-	r, err := writer(recant, tune)
-	if err != nil {
-		return err
-	}
-	file := filepath.Join(filepath.Dir(path), "read.tsv")
-	known, err := os.ReadFile(file)
-	if os.IsNotExist(err) {
-		seed := "seed\t" + rand.Text() + "\n"
-		known, err = []byte(seed), os.WriteFile(file, []byte(seed), 0o600)
-	}
-	if err != nil {
-		return err
-	}
-	for i, p := range parseReaders(string(known)).pick(couple(tune, r)) {
-		if err := note(file, p.line(time.Now().UnixMilli())...); err != nil {
-			return err
-		}
-		fmt.Printf("# Pair %d\n\n## First\n\n%s\n## Second\n\n%s\n", i+1, p.before, p.after)
-	}
-	return nil
 }

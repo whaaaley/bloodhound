@@ -5,7 +5,7 @@ import (
 	"fmt"
 )
 
-// question is how a program of either tool gets its texts.
+// question is how a program gets its texts.
 func question(texts []string) ([]byte, error) { return json.Marshal(texts) }
 
 // answers pairs each text with what the program said to it.

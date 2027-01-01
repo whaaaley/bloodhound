@@ -1,4 +1,4 @@
-// Texts checks the texts that cant and recant are measured on, as docs/texts.md says.
+// Texts checks the texts that cant is measured on, as docs/texts.md says.
 package main
 
 import (

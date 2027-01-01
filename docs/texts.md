@@ -1,6 +1,6 @@
 # Texts
 
-Cant and recant are measured on texts whose writer is known. The texts belong to others, so they stay on the maintainer's computer and never enter the repository.
+Cant is measured on texts whose writer is known. The texts belong to others, so they stay on the maintainer's computer and never enter the repository.
 
 ```sh
 scripts/texts check

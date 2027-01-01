@@ -9,41 +9,38 @@ import (
 	"strings"
 )
 
-// git runs a git command in a project, and gives what it prints.
-func git(project string, args ...string) (string, error) {
-	out, err := exec.Command("git", append([]string{"-C", project}, args...)...).Output()
+// git runs a git command, and gives what it prints.
+func git(args ...string) (string, error) {
+	out, err := exec.Command("git", args...).Output()
 	if err != nil {
-		return "", fmt.Errorf("git %s in %s: %w", args[0], project, err)
+		return "", fmt.Errorf("git %s: %w", args[0], err)
 	}
 	return strings.TrimSpace(string(out)), nil
 }
 
-// tree gives Git's checksum of a project's code as it lies in its folder, committed or not.
-func tree(project, temp string) (string, error) {
+// tree gives Git's checksum of cant's code as it lies in its folder, committed or not.
+func tree(temp string) (string, error) {
 	sum := ""
 	for _, args := range [][]string{{"read-tree", "HEAD"}, {"add", "--all", "src"}, {"write-tree", "--prefix=src/"}} {
-		cmd := exec.Command("git", append([]string{"-C", project}, args...)...)
+		cmd := exec.Command("git", args...)
 		cmd.Env = append(os.Environ(), "GIT_INDEX_FILE="+filepath.Join(temp, "index"))
 		out, err := cmd.Output()
 		if err != nil {
-			return "", fmt.Errorf("git %s in %s: %w", args[0], project, err)
+			return "", fmt.Errorf("git %s: %w", args[0], err)
 		}
 		sum = strings.TrimSpace(string(out))
 	}
 	return sum, nil
 }
 
-// at puts a project as it was at a commit into a folder below temp, and leaves a folder that is there as it is.
-func at(project, commit, temp string) (string, error) {
-	folder := filepath.Join(temp, filepath.Base(project)+"-"+commit)
-	if _, err := os.Stat(folder); err == nil {
-		return folder, nil
-	}
+// at puts cant as it was at a commit into a folder below temp.
+func at(commit, temp string) (string, error) {
+	folder := filepath.Join(temp, commit)
 	if err := os.Mkdir(folder, 0o755); err != nil {
 		return "", err
 	}
 	pack := filepath.Join(temp, "pack.tar")
-	if _, err := git(project, "archive", "--format=tar", "--output="+pack, commit); err != nil {
+	if _, err := git("archive", "--format=tar", "--output="+pack, commit); err != nil {
 		return "", err
 	}
 	if out, err := exec.Command("tar", "-xf", pack, "-C", folder).CombinedOutput(); err != nil {
@@ -52,7 +49,7 @@ func at(project, commit, temp string) (string, error) {
 	return folder, nil
 }
 
-// run hands the texts to a program of the project in a folder, and gives back what it prints.
+// run hands the texts to a program of the version in a folder, and gives back what it prints.
 func run(folder, program string, in []byte) ([]byte, error) {
 	cmd := exec.Command("go", "run", "./bench/"+program)
 	var out, fault bytes.Buffer

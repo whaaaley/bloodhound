@@ -35,12 +35,3 @@ func bodies(sets ...[]yard.Text) []string {
 }
 
 func digest(s string) string { return fmt.Sprintf("%x", sha256.Sum256([]byte(s))) }
-
-// after gives the texts as a rewriter leaves them.
-func after(texts []yard.Text, r yard.Rewriter) []yard.Text {
-	out := slices.Clone(texts)
-	for i := range out {
-		out[i].Body = r(out[i].Body)
-	}
-	return out
-}

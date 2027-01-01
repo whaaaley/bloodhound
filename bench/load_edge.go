@@ -31,20 +31,6 @@ func open(path string, some []list.Text) ([]yard.Text, error) {
 	return texts, nil
 }
 
-func writer(folder string, texts []yard.Text) (yard.Rewriter, error) {
-	all := bodies(texts)
-	in, err := question(all)
-	if err != nil {
-		return nil, err
-	}
-	out, err := run(folder, "rewrite", in)
-	if err != nil {
-		return nil, err
-	}
-	by, err := answers[string](all, out)
-	return func(s string) string { return by[s] }, err
-}
-
 func reader(folder string, sets ...[]yard.Text) (yard.Detector, error) {
 	all := bodies(sets...)
 	in, err := question(all)
