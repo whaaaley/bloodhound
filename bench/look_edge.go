@@ -103,7 +103,7 @@ func pairs(path string) error {
 		return err
 	}
 	for i, p := range parseReaders(string(known)).pick(couple(tune, r)) {
-		if err := note(file, p.line()...); err != nil {
+		if err := note(file, p.line(time.Now().UnixMilli())...); err != nil {
 			return err
 		}
 		fmt.Printf("# Pair %d\n\n## First\n\n%s\n## Second\n\n%s\n", i+1, p.before, p.after)

@@ -119,7 +119,7 @@ func TestAReaderSeesTheSameTextsUntilTheyAreApproved(t *testing.T) {
 	file := "seed\tone\n"
 	seen := map[string]bool{}
 	for _, p := range first {
-		file += strings.Join(p.line(), "\t") + "\n"
+		file += strings.Join(p.line(5), "\t") + "\n"
 		seen[p.before] = true
 	}
 	// Recant leaves every text alone now, and the same ones are shown all the same.
@@ -128,11 +128,22 @@ func TestAReaderSeesTheSameTextsUntilTheyAreApproved(t *testing.T) {
 			t.Fatalf("%s came instead", p.before)
 		}
 	}
-	approved := parseReaders(file + "approved\n")
+	approved := parseReaders(file + "approved\t9\n")
 	for _, p := range approved.pick(write("!")) {
 		if seen[p.before] {
 			t.Fatalf("%s is shown again after its approval", p.before)
 		}
+	}
+	// Written again after the review began at 9, the texts were never read that way.
+	late := file
+	for _, p := range write("?") {
+		if seen[p.before] {
+			late += strings.Join(p.line(10), "\t") + "\n"
+		}
+	}
+	late += "approved\t9\n"
+	if again := parseReaders(late).pick(write("?")); len(again) != 30 || !seen[again[0].before] {
+		t.Fatal("a writing that came after the review was approved with it")
 	}
 	if again := approved.pick(write("?")); len(again) != 30 || !seen[again[0].before] {
 		t.Fatal("a text that is written in another way isn't read again")
