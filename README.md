@@ -4,8 +4,6 @@
 
 Cant gives each text one score. It asks no model, sends no text anywhere, and gives the same text the same score.
 
-It has no working algorithm yet: every text gets 0.
-
 ## Quick start
 
 ### Install
@@ -67,11 +65,11 @@ A score is no proof of who wrote a text. It says how much the text reads like th
 
 ## Performance
 
-Not measured yet, since no module does anything. [Texts](docs/texts.md) says what it will be measured on, and [The yardstick](docs/yardstick.md) how.
+Cant is still being built, and its numbers change from round to round. [Texts](docs/texts.md) says what it is measured on, and [The yardstick](docs/yardstick.md) how.
 
 ## Compared with others
 
-Not measured yet. Other detectors will read the same texts, each hit rate beside its false alarms.
+Other detectors read the same texts, each hit rate beside its false alarms. The numbers come with the first release that has all its modules.
 
 ## Project structure
 
