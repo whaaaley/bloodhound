@@ -6,6 +6,7 @@ import (
 	"os"
 
 	"github.com/whaaaley/cant/bench/list"
+	"github.com/whaaaley/cant/src/clean"
 )
 
 func main() {
@@ -28,7 +29,7 @@ func main() {
 		if err != nil {
 			log.Fatal(err)
 		}
-		texts = append(texts, text{body, t.Side == "ai"})
+		texts = append(texts, text{clean.Text(body), t.Side == "ai"})
 	}
 	if err := os.WriteFile("src/modules/"+os.Args[1]+"/weights.tsv", []byte(ways[os.Args[1]](texts)), 0o644); err != nil {
 		log.Fatal(err)

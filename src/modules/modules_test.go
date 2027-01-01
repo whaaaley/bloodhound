@@ -20,3 +20,11 @@ func TestNoModuleTellsFromAnEmptyText(t *testing.T) {
 		}
 	}
 }
+
+func TestTheSameTextInAnotherLookScoresTheSame(t *testing.T) {
+	plain := "# Boat\n\nIt's fine, and the docs say \"go\". It floats well.\n"
+	dressed := "<h1></h1>\n\n![CI](a.svg)\n\nBoat\n====\n\nIt’s fine, and [the docs](https://a.b) say “go”.\nIt floats well."
+	if a, b := Score(plain), Score(dressed); a != b {
+		t.Fatalf("plain %v, dressed %v", a, b)
+	}
+}

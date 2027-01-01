@@ -3,7 +3,9 @@ package grams
 
 import (
 	_ "embed"
+	"maps"
 	"math"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -48,8 +50,8 @@ func (Module) Score(text string) float64 {
 		return 0
 	}
 	sum := start
-	for gram, value := range values {
-		sum += value * weights[gram].Speaks
+	for _, gram := range order(values) {
+		sum += values[gram] * weights[gram].Speaks
 	}
 	return sum
 }
@@ -63,8 +65,8 @@ func Values(text string, rare func(string) float64) map[string]float64 {
 		}
 	}
 	square := 0.0
-	for gram, n := range values {
-		v := (1 + math.Log(n)) * rare(gram)
+	for _, gram := range order(values) {
+		v := (1 + math.Log(values[gram])) * rare(gram)
 		values[gram] = v
 		square += v * v
 	}
@@ -73,6 +75,9 @@ func Values(text string, rare func(string) float64) map[string]float64 {
 	}
 	return values
 }
+
+// order is always the same, since a sum changes in its last digit with the order of its parts.
+func order(values map[string]float64) []string { return slices.Sorted(maps.Keys(values)) }
 
 // Split gives the words and signs of a text in small letters, then each two neighbors.
 func Split(text string) []string {

@@ -2,6 +2,7 @@
 package modules
 
 import (
+	"github.com/whaaaley/cant/src/clean"
 	"github.com/whaaaley/cant/src/modules/grams"
 	"github.com/whaaaley/cant/src/modules/rhythm"
 )
@@ -16,8 +17,9 @@ type Module interface {
 // All are the modules that are on, in the order they are shown.
 func All() []Module { return []Module{grams.Module{}, rhythm.Module{}} }
 
-// Score adds up what each module that is on says about the text.
+// Score adds up what each module that is on says about the text, once it has the look of those they learned from.
 func Score(text string) float64 {
+	text = clean.Text(text)
 	sum := 0.0
 	for _, module := range All() {
 		sum += module.Score(text)

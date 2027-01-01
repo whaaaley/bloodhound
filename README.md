@@ -59,7 +59,7 @@ EXIT STATUS
 
 ## What it does
 
-Cant runs each module that is on over the whole text, and adds up what they say. [Modules](docs/modules.md) says what a module is, and when it stays.
+Cant first gives a text one plain look: straight quotes, and no badges, tags or link targets. Then it runs each module that is on over the whole text, and adds up what they say. [Modules](docs/modules.md) says what a module is, and when it stays.
 
 A score is no proof of who wrote a text. It says how much the text reads like the AI texts that cant was measured on.
 
@@ -77,6 +77,7 @@ Other detectors read the same texts, each hit rate beside its false alarms. The 
 main.go              entry point
 src/
   cli/               the command, its usage page and its exit codes
+  clean/             gives every text the same plain look first
   modules/           one algorithm in each folder
     modules.go       the list of those that are on
     grams/           words, signs and neighboring pairs, weighed by who writes them
