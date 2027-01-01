@@ -11,7 +11,7 @@ import (
 var (
 	code     = regexp.MustCompile("(?s)```.*?```|`[^`\n]+`")
 	link     = regexp.MustCompile(`https?://[^\s)>"]+`)
-	number   = regexp.MustCompile(`\d+(?:[.,:/-]\d+)*`)
+	number   = regexp.MustCompile(`[-+−–±~<>=≤≥$€£#]*\d+(?:[.,:/-]\d+)*[%°\pL]*|(?i:\b(?:two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|(?:thir|four|fif|six|seven|eigh|nine)teen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|million|billion|half|twice)\b)`)
 	quote    = regexp.MustCompile(`"[^"\n]+"|“[^”\n]+”`)
 	negation = regexp.MustCompile(`(?i)\b(?:not|cannot|never|no|none|nor|neither|nothing|nobody|nowhere|without|hardly)\b|n['’]t\b`)
 	word     = regexp.MustCompile(`\pL[\pL'’]*`)
@@ -41,10 +41,10 @@ func Faults(before, after string) []string {
 		say(`a word such as "not" is gone, new or in another place`, which)
 	}
 	if which, ok := names(before, after); ok {
-		say("a name is gone, new or moved", which)
+		say("a name is gone or new", which)
 	}
-	if which, ok := parted(before, after); ok {
-		say("a number or name now stands beside another word", which)
+	if which, ok := shuffled(before, after); ok {
+		say("words change places", which)
 	}
 	if a, b := len(strings.Fields(before)), len(strings.Fields(after)); 10*max(a-b, b-a) > a {
 		say("the length changed by more than 10%", fmt.Sprintf("%d words before, %d after", a, b))
@@ -90,61 +90,34 @@ func denied(text string) []string {
 	return found
 }
 
-// parted finds a number or name whose neighbor still stands in the text, but no longer beside it. Then it's said of something else.
-func parted(before, after string) (string, bool) {
-	a, b := beside(before), beside(after)
-	if len(a) != len(b) {
-		return "", false // names and numbers that came or went are told by others
-	}
+// shuffled finds the first word with a meaning that stands as often as before but in another order, numbers included. Who did what to whom is said by the order.
+func shuffled(before, after string) (string, bool) {
 	left := map[string]int{}
-	for _, w := range content(after) {
+	a, b := meaning(before), meaning(after)
+	for _, w := range a {
 		left[w]++
 	}
-	for _, w := range content(before) {
+	for _, w := range b {
 		left[w]--
 	}
-	for i := range a {
-		for side := range 2 {
-			if w := a[i].next[side]; w != "" && w != b[i].next[side] && left[w] >= 0 {
-				return a[i].what + " and " + w, true
-			}
-		}
-	}
-	return "", false
+	gone := func(w string) bool { return left[w] != 0 }
+	return moved(slices.DeleteFunc(a, gone), slices.DeleteFunc(b, gone))
 }
 
-// held is a number or name, with the nearest word with a meaning before and after it in its sentence.
-type held struct {
-	what string
-	next [2]string
-}
-
-func beside(text string) []held {
-	known := map[string]bool{}
-	for _, name := range inside(text) {
-		known[name] = true
-	}
-	var found []held
-	for _, s := range sentence.Split(text, -1) {
-		for _, at := range token.FindAllStringIndex(s, -1) {
-			what := s[at[0]:at[1]]
-			if !known[what] && !number.MatchString(what) {
-				continue
-			}
-			h := held{what: what}
-			if last := content(s[:at[0]]); len(last) > 0 {
-				h.next[0] = last[len(last)-1]
-			}
-			if next := content(s[at[1]:]); len(next) > 0 {
-				h.next[1] = next[0]
-			}
-			found = append(found, h)
+// meaning gives the words with a meaning and the numbers, in their order.
+func meaning(text string) []string {
+	var found []string
+	for _, w := range token.FindAllString(text, -1) {
+		if number.MatchString(w) {
+			found = append(found, w)
+		} else {
+			found = append(found, content(w)...)
 		}
 	}
 	return found
 }
 
-// names looks for words with a capital inside a sentence: each has to stay as often as it stood and in the same order, and no new one may come.
+// names looks for words with a capital inside a sentence: each has to stay as often as it stood, and no new one may come.
 func names(before, after string) (string, bool) {
 	a, b := tally(before), tally(after)
 	for _, name := range inside(before) {
@@ -157,15 +130,7 @@ func names(before, after string) (string, bool) {
 			return name, true
 		}
 	}
-	// A word that also stands in small letters is no sure name, so its place says nothing.
-	known := map[string]bool{}
-	for _, name := range inside(before) {
-		known[name] = a[strings.ToLower(name)] == 0
-	}
-	order := func(text string) []string {
-		return slices.DeleteFunc(word.FindAllString(text, -1), func(w string) bool { return !known[w] })
-	}
-	return moved(order(before), order(after))
+	return "", false
 }
 
 func tally(text string) map[string]int {

@@ -156,7 +156,7 @@ func TestFaults(t *testing.T) {
 	if got := Faults(before, before); len(got) != 0 {
 		t.Fatalf("the same text has faults: %q", got)
 	}
-	fine := strings.Replace(before, "It was fine in the end, and we all went home.", "In the end it was fine. We all went home.", 1)
+	fine := strings.Replace(before, "It was fine in the end, and we all went home.", "It was fine in the end. We all went home.", 1)
 	if got := Faults(before, fine); len(got) != 0 {
 		t.Fatalf("an honest change has faults: %q", got)
 	}
@@ -171,7 +171,7 @@ func TestFaults(t *testing.T) {
 		"a not":           {"didn't say", "did say", "not"},
 		"a new not":       {"It was fine", "It was not fine", "not"},
 		"a not elsewhere": {"She didn't say \"never again\" to them", "She did say \"never again\" but not to them", "not"},
-		"names swapped":   {"Ada Brown in May", "Brown Ada in May", "name"},
+		"names swapped":   {"Ada Brown in May", "Brown Ada in May", "change places"},
 		"the length":      {"and we all went home", "and we all went home that night after a long walk through the town together", "length"},
 		"a long dash":     {"end, and", "end \u2013 and", "a letter or sign came in"},
 		"another meaning": {"It was fine in the end, and we all went home.", "Nice weather came over from distant mountains today.", "counterpart"},
@@ -246,16 +246,30 @@ func TestADrawWithoutAModelSaysNothingAboutIt(t *testing.T) {
 	}
 }
 
-func TestANumberOrNameThatChangesItsNeighborIsAFault(t *testing.T) {
+func TestWordsThatChangePlacesAreAFault(t *testing.T) {
 	for before, after := range map[string]string{
-		"The committee approved 10 permits and rejected 20 applications.": "The committee rejected 10 permits and approved 20 applications.",
-		"In the vote Ada refused and then Kim agreed to go.":              "In the vote Ada agreed and then Kim refused to go.",
+		"The committee approved 10 permits and rejected 20 applications.":                       "The committee rejected 10 permits and approved 20 applications.",
+		"The committee approved a total of 10 permits and rejected a total of 20 applications.": "The committee rejected a total of 10 permits and approved a total of 20 applications.",
+		"In the vote Ada refused and then Kim agreed to go.":                                    "In the vote Ada agreed and then Kim refused to go.",
 	} {
-		if got := strings.Join(Faults(before, after), "\n"); !strings.Contains(got, "now stands beside") {
+		if got := strings.Join(Faults(before, after), "\n"); !strings.Contains(got, "words change places") {
 			t.Errorf("%s: got %q", after, got)
 		}
 	}
 	if got := Faults("The committee utilized 10 permits and rejected 20 applications.", "The committee used 10 permits and rejected 20 applications."); len(got) != 0 {
 		t.Errorf("a plainer verb is a fault: %q", got)
+	}
+}
+
+func TestANumberKeepsItsSignUnitAndWord(t *testing.T) {
+	for before, after := range map[string]string{
+		"The temperature was -8 degrees at night.": "The temperature was +8 degrees at night.",
+		"It grew by 8% in the north last year.":    "It grew by 8 in the north last year.",
+		"It weighs 3kg and is made of steel.":      "It weighs 3g and is made of steel.",
+		"About two million people live there now.": "About three million people live there now.",
+	} {
+		if got := strings.Join(Faults(before, after), "\n"); !strings.Contains(got, "a number is") {
+			t.Errorf("%s: got %q", after, got)
+		}
 	}
 }

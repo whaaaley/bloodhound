@@ -33,37 +33,54 @@ func look(path, part string) error {
 		}
 		columns = append(columns, commit)
 	}
-	if err := note(calls, columns...); err != nil {
-		return err
-	}
-	return show(path, part)
+	return record(path, part, columns)
 }
 
-// show prints the totals of a part, before recant and after it.
-func show(path, part string) error {
-	limit, texts, err := load(path, part)
+// record shows a part and writes the call down, which counts only once the numbers are there.
+func record(path, part string, columns []string) error {
+	said, err := totals(path, part)
 	if err != nil {
 		return err
+	}
+	if err := note(filepath.Join(filepath.Dir(path), "calls.tsv"), columns...); err != nil {
+		return err
+	}
+	fmt.Print(said)
+	return nil
+}
+
+// totals gives the numbers of a part, before recant and after it.
+func totals(path, part string) (string, error) {
+	limit, texts, err := load(path, part)
+	if err != nil {
+		return "", err
 	}
 	r, err := writer(recant, texts)
 	if err != nil {
-		return err
+		return "", err
 	}
 	rewritten := after(texts, r)
 	d, err := reader(cant, limit, texts, rewritten)
 	if err != nil {
-		return err
+		return "", err
 	}
+	said := ""
 	for _, set := range []struct {
 		name  string
 		texts []yard.Text
 	}{{"as written", texts}, {"after recant", rewritten}} {
-		fmt.Printf("%-20s  %6s  %5s  %-22s  %-20s  %s\n", set.name, "people", "ai", "hits in 100 ai", "false alarms in 100", "hits at 1 false alarm in 100 here")
+		said += fmt.Sprintf("%-20s  %6s  %5s  %-22s  %-20s  %s\n", set.name, "people", "ai", "hits in 100 ai", "false alarms in 100", "hits at 1 false alarm in 100 here")
 		for _, row := range append(yard.Measure(limit, set.texts, d), yard.Models(limit, set.texts, d)...) {
-			fmt.Printf("  %-18s  %6d  %5d  %-22s  %-20s  %s\n", row.Name, row.People, row.AI, row.Hits, row.False, row.Even)
+			said += fmt.Sprintf("  %-18s  %6d  %5d  %-22s  %-20s  %s\n", row.Name, row.People, row.AI, row.Hits, row.False, row.Even)
 		}
 	}
-	return nil
+	return said, nil
+}
+
+func show(path, part string) error {
+	said, err := totals(path, part)
+	fmt.Print(said)
+	return err
 }
 
 // pairs prints 30 texts by AI of tune beside what recant made of them, for a reader who judges whether both say the same.

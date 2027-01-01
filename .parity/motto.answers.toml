@@ -1,16 +1,4 @@
 [files]
-[files.".canon-shared/go.toml"]
-
-[[files.".canon-shared/go.toml".36b6e149d1d0]]
-why = "Standards hands its newest shared rules from project to project, and motto takes them with its next change."
-verdict = "project"
-behavior = "An older shared rule would stand here, and standards' check would fail."
-[files.".canon-shared/shell.toml"]
-
-[[files.".canon-shared/shell.toml".5b04deca1719]]
-why = "Standards hands its newest shared rules from project to project, and motto takes them with its next change."
-verdict = "project"
-behavior = "An older shared rule would stand here, and standards' check would fail."
 [files.".canon/scripts.toml"]
 
 [[files.".canon/scripts.toml".3d0798663095]]

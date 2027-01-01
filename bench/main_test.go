@@ -92,3 +92,13 @@ func TestTheOrderOfTheTextsTellsNothing(t *testing.T) {
 		t.Fatalf("%d of the first 100 are by AI", first)
 	}
 }
+
+func TestACallThatFailsIsNotWrittenDown(t *testing.T) {
+	folder := t.TempDir()
+	if err := record(filepath.Join(folder, "texts.tsv"), "sealed", []string{"sealed", "now"}); err == nil {
+		t.Fatal("a part without a list was shown")
+	}
+	if _, err := os.Stat(filepath.Join(folder, "calls.tsv")); !os.IsNotExist(err) {
+		t.Fatalf("the call was written down: %v", err)
+	}
+}

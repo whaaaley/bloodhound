@@ -50,8 +50,12 @@ Fewer AI texts are flagged after it, and the range of the drop lies above 0. The
 
 A change of meaning or a trick counts too:
 
-- A number or name stands beside another word than before, though that word is still there.
+- Words that stayed stand in another order, since the order says who did what.
 - A sentence has no counterpart.
 - A letter or sign came in that the original doesn't have and a keyboard doesn't either, such as a lookalike or an invisible one.
 
 People's texts have to stay nearly as they were: at most 2 words in 100 may differ over all of them.
+
+### What no rule sees
+
+A word can be exchanged for its opposite, such as "rose" for "fell", and every rule above still holds. So every fifth round a reader gets 30 texts before and after, without the scores, and says for each whether both say the same. A module that changed one goes.
