@@ -25,7 +25,17 @@ The list knows only the models it learned from. A text by any other one is given
 
 ## How often it is right
 
-Each number comes from topics that no weight was learned from.
+Thirteen models each wrote on the same 320 topics. A fifth of the topics is kept from all learning, and measures. With thirteen models and people, a blind guess would be right about 7 times in 100.
+
+| Texts | Count | First guess right | Maker right | Right when 80% sure or more |
+| --- | ---: | ---: | ---: | ---: |
+| all thirteen models | 897 | 52.6% | 86.1% | 86.8% of 129 |
+| Claude, six models | 414 | 39.9% | 85.3% | 69.6% of 23 |
+| Gemini, three models | 207 | 43.0% | 77.8% | 41.7% of 12 |
+| GPT, four models | 276 | 79.0% | 93.5% | 96.8% of 94 |
+| people, other topics | 1,008 | 99.0% | 99.0% | 100.0% of 948 |
+
+The models of one maker write much alike, Claude's most of all. So the maker is the safer answer, and the model is a hint.
 
 ```sh
 go run ./bench guess

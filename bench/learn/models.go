@@ -15,9 +15,9 @@ import (
 )
 
 const (
-	few    = 10   // texts of the suite a piece has to stand in
-	follow = 3000 // how far the weights may follow the texts
-	lanes  = 8    // texts read at once, always as many, so that the sums stay the same
+	few    = 10    // texts of the suite a piece has to stand in
+	follow = 30000 // how far the weights may follow the texts
+	lanes  = 8     // texts read at once, always as many, so that the sums stay the same
 )
 
 // tell writes the file of src/models: how a score becomes a share of AI, how sharp the models are told apart, then each piece with what it speaks for.
