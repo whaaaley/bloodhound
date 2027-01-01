@@ -29,19 +29,34 @@ Thirteen models each wrote on the same 320 topics. A fifth of the topics is kept
 
 | Written by | Texts | First guess right | Maker right |
 | --- | ---: | ---: | ---: |
-| all thirteen models | 897 | 53.5% | 87.1% |
-| Claude, six models | 414 | 41.1% | 87.0% |
-| Gemini, three models | 207 | 44.4% | 78.7% |
-| GPT, four models | 276 | 79.0% | 93.5% |
-| people, other topics | 1,008 | 99.1% | 99.1% |
+| claude-fable-5-2 | 69 | 42.0% | 84.1% |
+| claude-haiku-5-5 | 69 | 63.8% | 94.2% |
+| claude-opus-5-5 | 69 | 27.5% | 78.3% |
+| claude-opus-5-6 | 69 | 42.0% | 92.8% |
+| claude-sonnet-5-5 | 69 | 40.6% | 91.3% |
+| claude-sonnet-5-6 | 69 | 30.4% | 76.8% |
+| gemini-4-hydrogen | 69 | 46.4% | 72.5% |
+| gemini-4-neon | 69 | 36.2% | 87.0% |
+| gemini-helium | 69 | 49.3% | 79.7% |
+| gpt-6-luna | 69 | 75.4% | 89.9% |
+| gpt-6.1-terra | 69 | 71.0% | 92.8% |
+| gpt-6.2-sol | 69 | 84.1% | 97.1% |
+| gpt-6.3-astra | 69 | 87.0% | 94.2% |
+| every claude | 414 | 41.1% | 86.2% |
+| every gemini | 207 | 44.0% | 79.7% |
+| every gpt | 276 | 79.3% | 93.5% |
+| every model | 897 | 53.5% | 87.0% |
+| the same models on tune | 675 | 61.2% | 91.3% |
+| people on tune | 1008 | 99.1% | 99.1% |
 
 Sureness is counted by what bloodhound says, not by who wrote the text: of all answers that say 85%, about 85% should be right. These are the answers of 80% or more:
 
-| It says | Texts | How sure | Right |
+| Said, 80% sure or more | Texts | How sure | Right |
 | --- | ---: | ---: | ---: |
-| Claude | 20 | 85.1% | 80.0% |
-| Gemini | 6 | 81.3% | 66.7% |
-| GPT | 93 | 89.6% | 96.8% |
+| claude | 20 | 85.1% | 80.0% |
+| everything | 1066 | 96.7% | 98.5% |
+| gemini | 6 | 81.3% | 66.7% |
+| gpt | 93 | 89.6% | 96.8% |
 | people | 947 | 97.7% | 99.3% |
 
 Six answers are too few to say how sure Gemini's really are.

@@ -25,14 +25,15 @@ func maker(model string) string {
 	return name
 }
 
-// guessed gives the table: each model of the suite, all of them, the same models on tune, and people.
+// guessed gives the table: each model of the suite, all of a maker, all of them, the same models on tune, and people.
 func guessed(suite, tune []yard.Text) string {
 	var held, other, people []named
-	by := map[string][]named{}
+	by, makers := map[string][]named{}, map[string][]named{}
 	for _, t := range suite {
 		if t.AI {
 			one := named{t.Model, models.Guess(t.Body)}
 			held, by[t.Model] = append(held, one), append(by[t.Model], one)
+			makers[maker(t.Model)] = append(makers[maker(t.Model)], one)
 		}
 	}
 	for _, t := range tune {
@@ -45,6 +46,9 @@ func guessed(suite, tune []yard.Text) string {
 	lines := "| Written by | Texts | First guess right | Maker right |\n| --- | ---: | ---: | ---: |\n"
 	for _, model := range slices.Sorted(maps.Keys(by)) {
 		lines += guesses(model, by[model])
+	}
+	for _, name := range slices.Sorted(maps.Keys(makers)) {
+		lines += guesses("every "+name, makers[name])
 	}
 	lines += guesses("every model", held) + guesses("the same models on tune", other) + guesses("people on tune", people)
 	return lines + "\n| Said, 80% sure or more | Texts | How sure | Right |\n| --- | ---: | ---: | ---: |\n" + said(slices.Concat(held, people))
