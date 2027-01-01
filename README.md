@@ -188,7 +188,7 @@ Found counts at the limit where 1 in 100 people is flagged. Higher is better in 
 
 <img src="assets/results-time.svg" width="100%" alt="Time of bloodhound, proseguard, prosode-slop, slop-lint, lmscan and ZipPy to check 672 words">
 
-The median is 3.4 ms for bloodhound and 10.3 for proseguard, the next one. Bloodhound reads 3,212 texts in one call in 0.3 s.
+The median is 3.0 ms for bloodhound and 5.0 for proseguard, the next one. On a PC with 12 processors, one call reads 3,212 texts in 0.3 s.
 
 `scripts/bench` runs each tool's own command 40 times on one text with [hyperfine](https://github.com/sharkdp/hyperfine). With the six installed, give it a folder for the results and a text:
 
@@ -200,9 +200,9 @@ scripts/bench /tmp README.md
 
 <img src="assets/results-memory.svg" width="100%" alt="Peak memory of bloodhound, proseguard, prosode-slop, slop-lint, lmscan and ZipPy">
 
-Memory is the peak of one run, by GNU time: 8.9 MiB for bloodhound, and 3.1 for proseguard, which needs the least.
+Memory is the peak of one run, by GNU time: 10.3 MiB for bloodhound, and 4.0 for proseguard, which needs the least.
 
-Time and memory were measured on January 1, 2027, without the network, on a computer that was in use.
+Time and memory were measured on January 1, 2027, on a quiet MacBook with an M2, without the network.
 
 ### Size
 

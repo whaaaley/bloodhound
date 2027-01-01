@@ -8,12 +8,12 @@
       "date": "2027-01-01",
       "computer": "Core i7-8700K, linux amd64",
       "rows": [
-        {"name": "bloodhound", "value": 95, "ours": true},
-        {"name": "slop-lint", "version": "0.10.3", "value": 7},
-        {"name": "prosode-slop", "version": "0.1.1", "value": 3},
-        {"name": "lmscan", "version": "0.6.1", "value": 0},
-        {"name": "proseguard", "version": "0.0.1", "value": 0},
-        {"name": "ZipPy", "version": "37fe2b2", "value": 0}
+        { "name": "bloodhound", "value": 95, "ours": true },
+        { "name": "slop-lint", "version": "0.10.3", "value": 7 },
+        { "name": "prosode-slop", "version": "0.1.1", "value": 3 },
+        { "name": "lmscan", "version": "0.6.1", "value": 0 },
+        { "name": "proseguard", "version": "0.0.1", "value": 0 },
+        { "name": "ZipPy", "version": "37fe2b2", "value": 0 }
       ]
     },
 
@@ -27,29 +27,29 @@
         {
           "title": "Claude",
           "rows": [
-            {"name": "Claude Haiku 5.5", "value": 64, "ours": true},
-            {"name": "Claude Sonnet 5.5", "value": 41, "ours": true},
-            {"name": "Claude Sonnet 5.6", "value": 30, "ours": true},
-            {"name": "Claude Opus 5.5", "value": 28, "ours": true},
-            {"name": "Claude Opus 5.6", "value": 42, "ours": true},
-            {"name": "Claude Fable 5.2", "value": 42, "ours": true}
+            { "name": "Claude Haiku 5.5", "value": 64, "ours": true },
+            { "name": "Claude Sonnet 5.5", "value": 41, "ours": true },
+            { "name": "Claude Sonnet 5.6", "value": 30, "ours": true },
+            { "name": "Claude Opus 5.5", "value": 28, "ours": true },
+            { "name": "Claude Opus 5.6", "value": 42, "ours": true },
+            { "name": "Claude Fable 5.2", "value": 42, "ours": true }
           ]
         },
         {
           "title": "Gemini",
           "rows": [
-            {"name": "Gemini 4 Hydrogen", "value": 46, "ours": true},
-            {"name": "Gemini 4 Neon", "value": 36, "ours": true},
-            {"name": "Gemini Helium", "value": 49, "ours": true}
+            { "name": "Gemini 4 Hydrogen", "value": 46, "ours": true },
+            { "name": "Gemini 4 Neon", "value": 36, "ours": true },
+            { "name": "Gemini Helium", "value": 49, "ours": true }
           ]
         },
         {
           "title": "GPT",
           "rows": [
-            {"name": "GPT-6 Luna", "value": 75, "ours": true},
-            {"name": "GPT-6.1 Terra", "value": 71, "ours": true},
-            {"name": "GPT-6.2 Sol", "value": 84, "ours": true},
-            {"name": "GPT-6.3 Astra", "value": 87, "ours": true}
+            { "name": "GPT-6 Luna", "value": 75, "ours": true },
+            { "name": "GPT-6.1 Terra", "value": 71, "ours": true },
+            { "name": "GPT-6.2 Sol", "value": 84, "ours": true },
+            { "name": "GPT-6.3 Astra", "value": 87, "ours": true }
           ]
         }
       ]
@@ -60,14 +60,14 @@
       "title": "Time to check 672 words, median",
       "unit": "ms",
       "date": "2027-01-01",
-      "computer": "Core i7-8700K, linux amd64",
+      "computer": "Apple M2, darwin arm64",
       "rows": [
-        {"name": "bloodhound", "value": 3.3882, "low": 2.7814, "high": 4.0829, "ours": true},
-        {"name": "proseguard", "version": "0.0.1", "value": 10.2897, "low": 8.78, "high": 14.8254},
-        {"name": "prosode-slop", "version": "0.1.1", "value": 43.1406, "low": 35.8055, "high": 61.5935},
-        {"name": "slop-lint", "version": "0.10.3", "value": 56.8752, "low": 50.6518, "high": 66.2256},
-        {"name": "lmscan", "version": "0.6.1", "value": 225.627, "low": 192.0384, "high": 349.6031},
-        {"name": "ZipPy", "version": "37fe2b2", "value": 240.6533, "low": 195.1014, "high": 351.8857}
+        { "name": "bloodhound", "value": 3.0369, "low": 2.8874, "high": 4.627, "ours": true },
+        { "name": "proseguard", "version": "0.0.1", "value": 4.9596, "low": 4.8193, "high": 5.0421 },
+        { "name": "prosode-slop", "version": "0.1.1", "value": 35.6032, "low": 33.8996, "high": 40.2561 },
+        { "name": "slop-lint", "version": "0.10.3", "value": 44.7869, "low": 43.6451, "high": 46.9753 },
+        { "name": "lmscan", "version": "0.6.1", "value": 203.5832, "low": 201.9739, "high": 232.1995 },
+        { "name": "ZipPy", "version": "37fe2b2", "value": 864.7738, "low": 832.7638, "high": 940.2637 }
       ]
     },
 
@@ -76,14 +76,14 @@
       "title": "Peak memory for 672 words, median",
       "unit": "MiB",
       "date": "2027-01-01",
-      "computer": "Core i7-8700K, linux amd64",
+      "computer": "Apple M2, darwin arm64",
       "rows": [
-        {"name": "proseguard", "version": "0.0.1", "value": 3.0977, "low": 3.0977, "high": 3.0977},
-        {"name": "bloodhound", "value": 8.875, "low": 8.875, "high": 9.0, "ours": true},
-        {"name": "lmscan", "version": "0.6.1", "value": 16.2188, "low": 16.0586, "high": 16.3711},
-        {"name": "ZipPy", "version": "37fe2b2", "value": 39.918, "low": 39.7266, "high": 40.082},
-        {"name": "slop-lint", "version": "0.10.3", "value": 53.5508, "low": 53.2656, "high": 53.8867},
-        {"name": "prosode-slop", "version": "0.1.1", "value": 52.1836, "low": 51.5977, "high": 52.5547}
+        { "name": "proseguard", "version": "0.0.1", "value": 3.9531, "low": 3.9375, "high": 3.9844 },
+        { "name": "bloodhound", "value": 10.3125, "low": 10.2031, "high": 10.4375, "ours": true },
+        { "name": "lmscan", "version": "0.6.1", "value": 30.6094, "low": 30.5, "high": 30.7188 },
+        { "name": "ZipPy", "version": "37fe2b2", "value": 53.1875, "low": 52.8594, "high": 53.4531 },
+        { "name": "prosode-slop", "version": "0.1.1", "value": 56.9922, "low": 56.8281, "high": 57.0312 },
+        { "name": "slop-lint", "version": "0.10.3", "value": 58.1875, "low": 58.0625, "high": 58.2344 }
       ]
     },
 
@@ -93,12 +93,12 @@
       "unit": "lines",
       "date": "2027-01-01",
       "rows": [
-        {"name": "ZipPy", "version": "37fe2b2", "value": 341},
-        {"name": "prosode-slop", "version": "0.1.1", "value": 637},
-        {"name": "slop-lint", "version": "0.10.3", "value": 977},
-        {"name": "bloodhound", "value": 890, "ours": true, "count": {"files": ["*.go", ":!bench/*"]}},
-        {"name": "proseguard", "version": "0.0.1", "value": 2269},
-        {"name": "lmscan", "version": "0.6.1", "value": 3207}
+        { "name": "ZipPy", "version": "37fe2b2", "value": 341 },
+        { "name": "prosode-slop", "version": "0.1.1", "value": 637 },
+        { "name": "slop-lint", "version": "0.10.3", "value": 977 },
+        { "name": "bloodhound", "value": 890, "ours": true, "count": { "files": [ "*.go", ":!bench/*" ] } },
+        { "name": "proseguard", "version": "0.0.1", "value": 2269 },
+        { "name": "lmscan", "version": "0.6.1", "value": 3207 }
       ]
     }
   ]

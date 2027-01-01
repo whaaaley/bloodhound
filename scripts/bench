@@ -18,7 +18,7 @@ hyperfine -N -i --warmup 5 --runs "${BENCH_RUNS:-40}" --export-json "$results/ti
 
 : >"$results/memory.txt"
 for command in "${commands[@]}"; do
-  read -ra words <<<"$command"
+  words=($command)
   for ((run = 0; run < 10; run++)); do
     "$gnutime" -v -a -o "$results/memory.txt" "${words[@]}" >/dev/null 2>&1 || [ $? = 1 ]
   done
