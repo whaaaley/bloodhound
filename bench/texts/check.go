@@ -8,7 +8,7 @@ import (
 )
 
 var (
-	parts = []string{"build", "tune", "sealed"}
+	parts = []string{"build", "tune", "sealed", "final"}
 	sides = []string{"people", "ai"}
 )
 
@@ -44,7 +44,7 @@ func check(list []Text, read func(Text) (string, error)) []string {
 	for _, part := range parts {
 		found = append(found, compare(part, list, bodies)...)
 	}
-	return append(found, sealed(list)...)
+	return append(append(found, own("sealed", list)...), own("final", list)...)
 }
 
 // line looks at what one line of the list says about its text.
@@ -128,20 +128,37 @@ func counts(bodies []string, m mark) []int {
 	return n
 }
 
-// sealed asks for a model and a kind that no other part has.
-func sealed(list []Text) []string {
+// own asks a part for a model and a kind that no other part has.
+func own(part string, list []Text) []string {
 	models, kinds := map[string]bool{}, map[string]bool{}
 	for _, text := range list {
-		if text.Part != "sealed" {
+		if text.Part != part {
 			models[text.Model], kinds[text.Kind] = true, true
 		}
 	}
-	found := []string{"sealed has no model of its own", "sealed has no kind of its own"}
-	if slices.ContainsFunc(list, func(t Text) bool { return !models[t.Model] }) {
-		found = slices.DeleteFunc(found, func(s string) bool { return strings.Contains(s, "model") })
+	var found []string
+	if !slices.ContainsFunc(list, func(t Text) bool { return !models[t.Model] }) {
+		found = append(found, part+" has no model of its own")
 	}
-	if slices.ContainsFunc(list, func(t Text) bool { return !kinds[t.Kind] }) {
-		found = slices.DeleteFunc(found, func(s string) bool { return strings.Contains(s, "kind") })
+	if !slices.ContainsFunc(list, func(t Text) bool { return !kinds[t.Kind] }) {
+		found = append(found, part+" has no kind of its own")
+	}
+	return found
+}
+
+// few asks each part for a least count of texts on each side.
+func few(list []Text, least map[string]int) []string {
+	count := map[string]int{}
+	for _, text := range list {
+		count[text.Part+text.Side]++
+	}
+	var found []string
+	for _, part := range parts {
+		for _, side := range sides {
+			if n := count[part+side]; n < least[side] {
+				found = append(found, fmt.Sprintf("%s has %d texts by %s, not %d", part, n, side, least[side]))
+			}
+		}
 	}
 	return found
 }

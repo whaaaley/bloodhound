@@ -17,11 +17,11 @@ type made struct {
 // fair gives a set that the check has nothing against: 40 topics in each part, and each side says the same.
 func fair() *made {
 	m := &made{files: map[string]string{}}
-	for _, part := range []string{"build", "tune", "sealed"} {
+	for _, part := range []string{"build", "tune", "sealed", "final"} {
 		for i := range 40 {
 			kind, model := "news", "alpha"
-			if part == "sealed" && i%2 == 0 {
-				kind, model = "letter", "omega"
+			if own := map[string][2]string{"sealed": {"letter", "omega"}, "final": {"speech", "delta"}}[part]; own[0] != "" && i%2 == 0 {
+				kind, model = own[0], own[1]
 			}
 			topic := fmt.Sprintf("%s-%d", part, i)
 			body := strings.Repeat("The boat left the harbor at noon. ", 10+i%7) + topic + "."
@@ -94,6 +94,7 @@ func TestCheckRefuses(t *testing.T) {
 		"curly quotes":             {func(m *made) { m.each("sealed", func(s string) string { return s + " It wasn’t late." }) }, "sealed: curly quotes tell the sides apart"},
 		"nothing of its own":       {func(m *made) { m.alike() }, "sealed has no model of its own"},
 		"no kind of its own":       {func(m *made) { m.alike() }, "sealed has no kind of its own"},
+		"a last part like sealed":  {func(m *made) { m.kind("final", "people", 40, "letter"); m.kind("final", "ai", 40, "letter") }, "final has no kind of its own"},
 		"a part without one side":  {func(m *made) { m.list = m.list[:1] }, "build has no text by ai"},
 		"a list without any texts": {func(m *made) { m.list = nil }, "the list is empty"},
 	}
@@ -146,5 +147,14 @@ func TestParseReadsTheList(t *testing.T) {
 		if _, err := parse(list); err == nil {
 			t.Errorf("%s was taken", name)
 		}
+	}
+}
+
+func TestFewAsksForEnoughTextsOfEachSide(t *testing.T) {
+	m := fair()
+	got := few(m.list, map[string]int{"people": 40, "ai": 41})
+	want := []string{"build has 40 texts by ai, not 41", "tune has 40 texts by ai, not 41", "sealed has 40 texts by ai, not 41", "final has 40 texts by ai, not 41"}
+	if strings.Join(got, "\n") != strings.Join(want, "\n") {
+		t.Fatalf("got %q", got)
 	}
 }

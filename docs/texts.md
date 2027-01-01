@@ -16,15 +16,20 @@ It prints how many texts each part holds. For a set that gives its sides away, i
   texts/        the texts of build and tune
 ~/.local/share/cant-sealed/
                 the texts of the sealed part
+~/.local/share/cant-final/
+                the texts of the final part
 ```
 
-`scripts/texts --list <path> check` reads another list, with the two folders beside it named in the same way.
+`scripts/texts --list <path> check` reads another list, with the folders beside it named in the same way.
 
-## The three parts
+## The four parts
 
 - **build:** what a module learns from.
 - **tune:** what decides whether a module stays.
-- **sealed:** what nobody looks at, and which is counted alone. One model and one kind of text stand here only.
+- **sealed:** what nobody reads. It is counted every fifth round, and takes out what was learned by heart.
+- **final:** what is counted once, at the very end.
+
+The sealed and the final part each have one model and one kind of text that stand nowhere else.
 
 ## The list
 
@@ -33,7 +38,7 @@ Tabs stand between the columns, and the first line names them.
 | Column | What it says |
 | --- | --- |
 | `file` | the path inside the folder of its part |
-| `part` | `build`, `tune` or `sealed` |
+| `part` | `build`, `tune`, `sealed` or `final` |
 | `side` | `people` or `ai` |
 | `source` | the author, project or page the people's text came from |
 | `topic` | what it is about, the same for a text and its counterparts |
@@ -53,7 +58,8 @@ A file or a part is refused too:
 
 - A file that is missing, changed or there twice.
 - A kind that only one side of a part has, or that one side has far more of.
-- A sealed part without a model and a kind of its own.
+- A sealed or final part without a model and a kind of its own.
+- A part with fewer than 1,000 texts by people or 300 by AI.
 
 ### When two sides differ
 

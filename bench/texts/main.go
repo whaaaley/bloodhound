@@ -24,12 +24,14 @@ func main() {
 	folder := filepath.Dir(*path)
 	found := check(list, func(text Text) (string, error) {
 		from := filepath.Join(folder, "texts")
-		if text.Part == "sealed" {
-			from = folder + "-sealed"
+		if text.Part == "sealed" || text.Part == "final" {
+			from = folder + "-" + text.Part
 		}
 		body, err := os.ReadFile(filepath.Join(from, text.File))
 		return string(body), err
 	})
+	// One false alarm in 100 can only be told from two where a side has many texts.
+	found = append(found, few(list, map[string]int{"people": 1000, "ai": 300})...)
 	for _, reason := range found {
 		fmt.Println(reason)
 	}
