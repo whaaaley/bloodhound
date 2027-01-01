@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+# Checks the texts that cant and recant are measured on, as docs/texts.md says.
+exec go run ./bench/texts "$@"

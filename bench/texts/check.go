@@ -1,0 +1,147 @@
+package main
+
+import (
+	"crypto/sha256"
+	"fmt"
+	"slices"
+	"strings"
+)
+
+var (
+	parts = []string{"build", "tune", "sealed"}
+	sides = []string{"people", "ai"}
+)
+
+// check returns a line for each reason to refuse the texts. Read gives a text's file.
+func check(list []Text, read func(Text) (string, error)) []string {
+	if len(list) == 0 {
+		return []string{"the list is empty"}
+	}
+	bodies := make([]string, len(list))
+	found := twoParts(list)
+	first := map[string]string{}
+	for i, text := range list {
+		found = append(found, line(text)...)
+		body, err := read(text)
+		if err != nil {
+			found = append(found, fmt.Sprintf("%s: %v", text.File, err))
+			continue
+		}
+		bodies[i] = body
+		sum := fmt.Sprintf("%x", sha256.Sum256([]byte(body)))
+		if sum != text.SHA256 {
+			found = append(found, text.File+" is not the file the list names")
+		}
+		if n := len(strings.Fields(body)); n != text.Words {
+			found = append(found, fmt.Sprintf("%s has %d words, not %d", text.File, n, text.Words))
+		}
+		if other, ok := first[sum]; ok {
+			found = append(found, fmt.Sprintf("%s says the same as %s", text.File, other))
+		} else {
+			first[sum] = text.File
+		}
+	}
+	for _, part := range parts {
+		found = append(found, compare(part, list, bodies)...)
+	}
+	return append(found, sealed(list)...)
+}
+
+// line looks at what one line of the list says about its text.
+func line(text Text) []string {
+	var found []string
+	if !slices.Contains(parts, text.Part) {
+		found = append(found, fmt.Sprintf("%s is in no part: %s", text.File, text.Part))
+	}
+	if !slices.Contains(sides, text.Side) {
+		found = append(found, fmt.Sprintf("%s is on no side: %s", text.File, text.Side))
+	}
+	if text.Side == "people" && text.Year > 2021 {
+		found = append(found, fmt.Sprintf("%s is by people and from %d", text.File, text.Year))
+	}
+	return found
+}
+
+// twoParts finds each source and topic that stands in more than one part.
+func twoParts(list []Text) []string {
+	var found []string
+	home := map[string]string{}
+	for _, text := range list {
+		for _, name := range []string{"source " + text.Source, "topic " + text.Topic} {
+			if part, ok := home[name]; ok && part != text.Part {
+				found = append(found, fmt.Sprintf("%s stands in %s and %s", name, part, text.Part))
+			} else {
+				home[name] = text.Part
+			}
+		}
+	}
+	slices.Sort(found)
+	return slices.Compact(found)
+}
+
+// compare holds the two sides of one part against each other: their kinds, then every mark.
+func compare(part string, list []Text, bodies []string) []string {
+	said, kinds := map[string][]string{}, map[string]map[string]int{"people": {}, "ai": {}}
+	all := map[string]bool{}
+	for i, text := range list {
+		if text.Part != part || !slices.Contains(sides, text.Side) {
+			continue
+		}
+		said[text.Side] = append(said[text.Side], bodies[i])
+		kinds[text.Side][text.Kind]++
+		all[text.Kind] = true
+	}
+	people, ai := said["people"], said["ai"]
+	if len(people) == 0 && len(ai) == 0 {
+		return []string{part + " has no text"}
+	}
+	for _, side := range sides {
+		if len(said[side]) == 0 {
+			return []string{fmt.Sprintf("%s has no text by %s", part, side)}
+		}
+	}
+	var found []string
+	for kind := range all {
+		p, a := float64(kinds["people"][kind])/float64(len(people)), float64(kinds["ai"][kind])/float64(len(ai))
+		if p == 0 {
+			found = append(found, fmt.Sprintf("%s: ai alone has %s", part, kind))
+		} else if a == 0 {
+			found = append(found, fmt.Sprintf("%s: people alone have %s", part, kind))
+		} else if p-a > 0.10 || a-p > 0.10 {
+			found = append(found, fmt.Sprintf("%s: %s is %.0f%% of people and %.0f%% of ai", part, kind, 100*p, 100*a))
+		}
+	}
+	slices.Sort(found)
+	for _, m := range marks {
+		if by := apart(counts(people, m), counts(ai, m)); by > allowed(len(people), len(ai)) {
+			found = append(found, fmt.Sprintf("%s: %s the sides apart, by %.0f points", part, m.name, 100*by))
+		}
+	}
+	return found
+}
+
+func counts(bodies []string, m mark) []int {
+	n := make([]int, len(bodies))
+	for i, body := range bodies {
+		n[i] = m.count(body)
+	}
+	return n
+}
+
+// sealed asks for a model and a kind that no other part has.
+func sealed(list []Text) []string {
+	models, kinds := map[string]bool{}, map[string]bool{}
+	for _, text := range list {
+		if text.Part != "sealed" {
+			models[text.Model], kinds[text.Kind] = true, true
+		}
+	}
+	found := []string{"sealed has no model of its own", "sealed has no kind of its own"}
+	if slices.ContainsFunc(list, func(t Text) bool { return !models[t.Model] }) {
+		found = slices.DeleteFunc(found, func(s string) bool { return strings.Contains(s, "model") })
+	}
+	if slices.ContainsFunc(list, func(t Text) bool { return !kinds[t.Kind] }) {
+		found = slices.DeleteFunc(found, func(s string) bool { return strings.Contains(s, "kind") })
+	}
+	return found
+}

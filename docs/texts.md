@@ -1,0 +1,71 @@
+# Texts
+
+Cant and recant are measured on texts whose writer is known. The texts belong to others, so they stay on the maintainer's computer and never enter the repository.
+
+```sh
+scripts/texts check
+```
+
+It prints how many texts each part holds. For a set that gives its sides away, it prints a line for each reason and exits with 1.
+
+## Where they are
+
+```
+~/.local/share/cant/
+  texts.tsv     the list, one line for each text
+  texts/        the texts of build and tune
+~/.local/share/cant-sealed/
+                the texts of the sealed part
+```
+
+`scripts/texts --list <path> check` reads another list, with the two folders beside it named in the same way.
+
+## The three parts
+
+- **build:** what a module learns from.
+- **tune:** what decides whether a module stays.
+- **sealed:** what nobody looks at, and which is counted alone. One model and one kind of text stand here only.
+
+## The list
+
+Tabs stand between the columns, and the first line names them.
+
+| Column | What it says |
+| --- | --- |
+| `file` | the path inside the folder of its part |
+| `part` | `build`, `tune` or `sealed` |
+| `side` | `people` or `ai` |
+| `source` | the author, project or page the people's text came from |
+| `topic` | what it is about, the same for a text and its counterparts |
+| `kind` | such as `news`, `readme` or `story` |
+| `model` | the model, and `-` for people |
+| `year` | when it was written |
+| `license` | what its set allows |
+| `words` | how many words it has |
+| `sha256` | the checksum of the file |
+
+## What the check refuses
+
+- A source or a topic that stands in two parts, since a module could know it already.
+- A text by people from 2022 or later, since a model could have written it.
+
+A file or a part is refused too:
+
+- A file that is missing, changed or there twice.
+- A kind that only one side of a part has, or that one side has far more of.
+- A sealed part without a model and a kind of its own.
+
+### When two sides differ
+
+Nothing but the writer may tell the two sides of a part apart. A mark is something one can count without reading, such as the length or a part of the format.
+
+For each mark, the check looks for the limit that parts the two sides best. With none, people and AI would stand on both sides of it in the same shares. The check refuses a mark whose shares differ by more than 10 points and what chance gives for that many texts.
+
+The marks are:
+
+- the number of words
+- headings, list lines, bold, code and links
+- wrapped lines
+- spaces before a comma or period, and doubled spaces
+- curly quotes and double dashes
+- an end without a period

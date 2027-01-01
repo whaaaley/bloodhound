@@ -82,8 +82,11 @@ src/
   modules/           one algorithm in each folder
     modules.go       the list of those that are on
     still/           the module that does nothing, which every other has to beat
+bench/
+  texts/             checks the texts that cant and recant are measured on
 docs/
   modules.md         what a module is, and when it stays
+  texts.md           which texts there are, and what the check refuses
 AGENTS.md            links to this README, for coding agents
 CLAUDE.md            links to this README, for Claude Code
 .canon/              cant's rules, checked by canon
@@ -93,6 +96,7 @@ CLAUDE.md            links to this README, for Claude Code
 .gitattributes       checks every text file out with LF line endings, on every platform
 scripts/
   check              runs the lint, test and rule checks
+  texts              starts bench/texts
 .github/workflows/   the checks, and the release of main after them
 ```
 
