@@ -61,7 +61,7 @@ func Faults(before, after string) []string {
 	return found
 }
 
-// pieces gives each place that a pattern finds, and behind a number the word it counts or its unit.
+// pieces gives each place that a pattern finds, and behind a number up to three words: what it counts, or its unit.
 func pieces(is *regexp.Regexp, text string) []string {
 	if is != number {
 		return is.FindAllString(text, -1)
@@ -69,8 +69,14 @@ func pieces(is *regexp.Regexp, text string) []string {
 	var found []string
 	for _, at := range is.FindAllStringIndex(text, -1) {
 		piece := text[at[0]:at[1]]
-		if next := counted.FindStringSubmatch(text[at[1]:]); next != nil && !small[strings.ToLower(next[1])] {
-			piece += " " + strings.ToLower(next[1])
+		rest := text[at[1]:]
+		// Three words hold units such as square metres and metres per second.
+		for range 3 {
+			next := counted.FindStringSubmatch(rest)
+			if next == nil || small[strings.ToLower(next[1])] {
+				break
+			}
+			piece, rest = piece+" "+strings.ToLower(next[1]), rest[len(next[0]):]
 		}
 		found = append(found, piece)
 	}
@@ -192,7 +198,7 @@ func foreign(before, after string) (rune, bool) {
 var small = map[string]bool{}
 
 func init() {
-	for w := range strings.FieldsSeq("the and for are was were has have had that this these those with from into but not you your his her she him they them their its our who what when where which than then there will would can could should may might been being also just more most very one all any some such of in on at to by or as is it he we if so an a i be do no up my me us per") {
+	for w := range strings.FieldsSeq("the and for are was were has have had that this these those with from into but not you your his her she him they them their its our who what when where which than then there will would can could should may might been being also just more most very one all any some such of in on at to by or as is it he we if so an a i be do no up my me us") {
 		small[w] = true
 	}
 }
