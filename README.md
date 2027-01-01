@@ -67,7 +67,7 @@ A score is no proof of who wrote a text. It says how much the text reads like th
 
 ## Performance
 
-Not measured yet, since no module does anything.
+Not measured yet, since no module does anything. [Texts](docs/texts.md) says what it will be measured on.
 
 ## Compared with others
 
