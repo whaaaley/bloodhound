@@ -9,6 +9,8 @@ import (
 	"strings"
 	"sync"
 	"unicode"
+
+	"github.com/whaaaley/bloodhound/src/read"
 )
 
 var (
@@ -52,8 +54,8 @@ type Module struct{}
 
 func (Module) Name() string { return "rhythm" }
 
-func (Module) Score(text string) float64 {
-	values := Values(text)
+func (Module) Score(text read.Text) float64 {
+	values := Values(text.Plain)
 	if values == nil {
 		return 0
 	}

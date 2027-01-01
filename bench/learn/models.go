@@ -12,6 +12,7 @@ import (
 	"github.com/whaaaley/bloodhound/src/clean"
 	"github.com/whaaaley/bloodhound/src/models"
 	"github.com/whaaaley/bloodhound/src/modules"
+	"github.com/whaaaley/bloodhound/src/read"
 )
 
 const (
@@ -20,8 +21,8 @@ const (
 	lanes  = 8     // texts read at once, always as many, so that the sums stay the same
 )
 
-// tell writes the file of src/models: how a score becomes a share of LLMs, how sharp the models are told apart, then each piece with what it speaks for.
-func tell(suite []list.Written, held []text) string {
+// tell gives both files of src/models: how a score becomes a share of LLMs, how sharp the models are told apart, their names and starts, then each piece with what it speaks for.
+func tell(suite []list.Written, held []text) (head, pieces string, err error) {
 	var learns, sharpens []list.Written
 	for _, t := range suite {
 		t.Body = clean.Text(t.Body)
@@ -34,17 +35,20 @@ func tell(suite []list.Written, held []text) string {
 		}
 	}
 	slope, start := share(held)
-	head := fmt.Sprintf("%.4f\t%.4f\n", slope, start)
 	// What was learned from the rest says how sharp an answer may be, and only then does everything join.
-	sharp := sharpen(models.Read(head+"1\n"+separate(learns)), sharpens)
-	return head + fmt.Sprintf("%.2f\n", sharp) + separate(append(learns, sharpens...))
+	first, err := parse(separate(learns))
+	if err != nil {
+		return "", "", err
+	}
+	head, pieces = separate(append(learns, sharpens...))
+	return fmt.Sprintf("%.4f\t%.4f\n%.2f\n", slope, start, sharpen(first, sharpens)) + head, pieces, nil
 }
 
 // share finds how sure a score makes it that an LLM wrote the text, both sides counted the same.
 func share(texts []text) (slope, start float64) {
 	scores, most := make([]float64, len(texts)), 0.0
 	for i, t := range texts {
-		scores[i] = modules.Score(t.body)
+		scores[i] = modules.Score(read.Read(t.body))
 		most = max(most, math.Abs(scores[i]))
 	}
 	examples := make([]example, len(texts))
@@ -56,10 +60,10 @@ func share(texts []text) (slope, start float64) {
 }
 
 // sharpen picks how sharp the answers may be: the one under which the true models were likeliest.
-func sharpen(t models.Table, texts []list.Written) float64 {
+func sharpen(t table, texts []list.Written) float64 {
 	speaks, who := make([][]float64, len(texts)), make([]int, len(texts))
 	for i, one := range texts {
-		speaks[i], who[i] = t.Speak(one.Body), slices.Index(t.Names, one.Model)
+		speaks[i], who[i] = t.speak(one.Body), slices.Index(t.names, one.Model)
 	}
 	best, least := 1.0, math.Inf(1)
 	for sharp := 0.3; sharp < 4; sharp += 0.05 {
@@ -74,13 +78,13 @@ func sharpen(t models.Table, texts []list.Written) float64 {
 	return best
 }
 
-// separate learns the weights and gives their lines: the models, their starts, and the pieces.
-func separate(texts []list.Written) string {
+// separate learns the weights and gives their lines: the models and their starts, and the pieces.
+func separate(texts []list.Written) (head, pieces string) {
 	var names []string
 	in := map[string]int{}
 	for _, t := range texts {
 		names = append(names, t.Model)
-		for _, kind := range models.Pieces(t.Body) {
+		for _, kind := range kinds(t.Body) {
 			slices.Sort(kind)
 			for _, piece := range slices.Compact(kind) {
 				in[piece]++
@@ -90,23 +94,22 @@ func separate(texts []list.Written) string {
 	slices.Sort(names)
 	names = slices.Compact(names)
 	maps.DeleteFunc(in, func(_ string, n int) bool { return n < few })
-	pieces := slices.Sorted(maps.Keys(in))
+	found := slices.Sorted(maps.Keys(in))
 	at, rare := map[string]int{}, map[string]float64{}
-	for i, piece := range pieces {
+	for i, piece := range found {
 		at[piece], rare[piece] = i, round(math.Log(float64(1+len(texts))/float64(1+in[piece]))+1)
 	}
 	examples, who := make([]example, len(texts)), make([]int, len(texts))
 	for i, t := range texts {
 		who[i] = slices.Index(names, t.Model)
-		values := models.Values(t.Body, func(piece string) float64 { return rare[piece] })
+		values := both(t.Body, func(piece string) float64 { return rare[piece] })
 		for _, piece := range slices.Sorted(maps.Keys(values)) {
 			examples[i].at = append(examples[i].at, at[piece])
 			examples[i].values = append(examples[i].values, values[piece])
 		}
 	}
-	weights := part(examples, who, len(pieces), len(names), follow)
+	weights := part(examples, who, len(found), len(names), follow)
 	var file strings.Builder
-	file.WriteString(strings.Join(names, "\t") + "\n")
 	line := func(row []float64) {
 		for i, w := range row {
 			if i > 0 {
@@ -116,12 +119,14 @@ func separate(texts []list.Written) string {
 		}
 		file.WriteByte('\n')
 	}
-	line(weights[len(pieces)*len(names):])
-	for i, piece := range pieces {
+	line(weights[len(found)*len(names):])
+	head = strings.Join(names, "\t") + "\n" + file.String()
+	file.Reset()
+	for i, piece := range found {
 		fmt.Fprintf(&file, "%s\t%.2f\t", piece, rare[piece])
 		line(weights[i*len(names) : (i+1)*len(names)])
 	}
-	return file.String()
+	return head, file.String()
 }
 
 // part is learn for more than two sides. The weights of a piece stand beside each other, one for each side, and the starts at the end.

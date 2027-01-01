@@ -8,20 +8,22 @@ import (
 
 	"github.com/whaaaley/bloodhound/bench/list"
 	"github.com/whaaaley/bloodhound/src/clean"
-	"github.com/whaaaley/bloodhound/src/modules/grams"
-	"github.com/whaaaley/bloodhound/src/modules/letters"
 )
 
 func main() {
 	log.SetFlags(0)
 	log.SetPrefix("learn: ")
 	ways := map[string]func([]text) string{
-		"grams":   func(texts []text) string { return weigh(texts, grams.Split, 1) },
-		"letters": func(texts []text) string { return weigh(texts, letters.Split, 0.4) },
+		"grams":   func(texts []text) string { return weigh(texts, words, 1) },
+		"letters": func(texts []text) string { return weigh(texts, runs, 0.4) },
 		"rhythm":  beat,
 	}
+	if len(os.Args) == 2 && os.Args[1] == "pack" {
+		write()
+		return
+	}
 	if len(os.Args) != 2 || ways[os.Args[1]] == nil && os.Args[1] != "models" {
-		log.Fatal("usage: go run ./bench/learn grams|letters|rhythm|models")
+		log.Fatal("usage: go run ./bench/learn grams|letters|rhythm|models|pack")
 	}
 	named := os.Args[1] == "models"
 	all, err := list.Load(list.Path())
@@ -43,15 +45,39 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
-	path, file := "src/modules/"+os.Args[1]+"/weights.tsv", ""
+	files := map[string]string{}
 	if named {
-		path, file = "src/models/weights.tsv", tell(suite, texts)
+		if files["src/models/models.tsv"], files["src/models/weights.tsv"], err = tell(suite, texts); err != nil {
+			log.Fatal(err)
+		}
 	} else {
 		suite = slices.DeleteFunc(suite, func(t list.Written) bool { return list.Measures(t.Topic) })
 		texts = append(texts, beside(suite, texts)...)
-		file = ways[os.Args[1]](texts)
+		files["src/modules/"+os.Args[1]+"/weights.tsv"] = ways[os.Args[1]](texts)
 	}
-	if err := os.WriteFile(path, []byte(file), 0o644); err != nil {
+	for path, file := range files {
+		if err := os.WriteFile(path, []byte(file), 0o644); err != nil {
+			log.Fatal(err)
+		}
+	}
+	write()
+}
+
+// write packs every list of weights into the file that bloodhound starts with.
+func write() {
+	var lists [3]string
+	for i, path := range []string{"src/modules/grams/weights.tsv", "src/modules/letters/weights.tsv", "src/models/weights.tsv"} {
+		file, err := os.ReadFile(path)
+		if err != nil {
+			log.Fatal(err)
+		}
+		lists[i] = string(file)
+	}
+	packed, err := pack(lists[0], lists[1], lists[2])
+	if err != nil {
+		log.Fatal(err)
+	}
+	if err := os.WriteFile("src/read/weights.bin", packed, 0o644); err != nil {
 		log.Fatal(err)
 	}
 }

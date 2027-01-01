@@ -5,8 +5,8 @@ import (
 	"os"
 )
 
-// read gives the text of a file, or of standard input for -.
-func read(name string, stdin io.Reader) (string, error) {
+// open gives the text of a file, or of standard input for -.
+func open(name string, stdin io.Reader) (string, error) {
 	if name == "-" {
 		text, err := io.ReadAll(stdin)
 		return string(text), err

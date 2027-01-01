@@ -7,6 +7,7 @@ import (
 
 	"github.com/whaaaley/bloodhound/src/models"
 	"github.com/whaaaley/bloodhound/src/modules"
+	"github.com/whaaaley/bloodhound/src/read"
 )
 
 // answer is what bloodhound says about one text.
@@ -21,7 +22,8 @@ type model struct {
 	Sure  float64 `json:"sure"`
 }
 
-func ask(name, text string) answer {
+func ask(name, raw string) answer {
+	text := read.Read(raw)
 	a := answer{name, math.Round(modules.Score(text)*1000) / 1000, []model{}}
 	for _, guess := range models.Guess(text) {
 		a.Models = append(a.Models, model{guess.Model, float64(guess.Percent) / 100})

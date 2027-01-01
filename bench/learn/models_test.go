@@ -20,12 +20,15 @@ func made(from, to int) []list.Written {
 }
 
 func TestSeparateTellsTheModelsApart(t *testing.T) {
-	table := models.Read("1\t0\n1\n" + separate(made(0, 40)))
+	table, err := parse(separate(made(0, 40)))
+	if err != nil {
+		t.Fatal(err)
+	}
 	for _, text := range made(40, 50) {
-		shares := models.Shares(table.Speak(text.Body), 1)
+		shares := models.Shares(table.speak(text.Body), 1)
 		for i, share := range shares {
-			if (table.Names[i] == text.Model) != (share > 0.5) {
-				t.Errorf("a text by %s gives %s %.2f", text.Model, table.Names[i], share)
+			if (table.names[i] == text.Model) != (share > 0.5) {
+				t.Errorf("a text by %s gives %s %.2f", text.Model, table.names[i], share)
 			}
 		}
 	}
@@ -33,13 +36,17 @@ func TestSeparateTellsTheModelsApart(t *testing.T) {
 
 func TestSeparateIsTheSameEachTime(t *testing.T) {
 	texts := made(0, 30)
-	if first, again := separate(texts), separate(texts); first != again {
+	_, first := separate(texts)
+	if _, again := separate(texts); first != again {
 		t.Error("the same texts gave other weights")
 	}
 }
 
 func TestSharpenTrustsWhatIsRightAndDoubtsWhatIsWrong(t *testing.T) {
-	table := models.Read("1\t0\n1\n" + separate(made(0, 40)))
+	table, err := parse(separate(made(0, 40)))
+	if err != nil {
+		t.Fatal(err)
+	}
 	right, wrong := made(40, 50), made(40, 50)
 	for i := range wrong {
 		wrong[i].Model = map[string]string{"a-1": "b-1", "b-1": "c-1", "c-1": "a-1"}[wrong[i].Model]

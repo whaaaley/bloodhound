@@ -9,6 +9,7 @@ import (
 	"sync"
 
 	"github.com/whaaaley/bloodhound/src/modules"
+	"github.com/whaaaley/bloodhound/src/read"
 )
 
 func main() {
@@ -25,7 +26,7 @@ func main() {
 	for w := range workers {
 		all.Go(func() {
 			for i := w; i < len(texts); i += workers {
-				out[i] = modules.Score(texts[i])
+				out[i] = modules.Score(read.Read(texts[i]))
 			}
 		})
 	}

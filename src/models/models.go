@@ -4,18 +4,14 @@ package models
 import (
 	"cmp"
 	_ "embed"
-	"maps"
 	"math"
 	"slices"
 	"strconv"
 	"strings"
 	"sync"
 
-	"github.com/whaaaley/bloodhound/src/clean"
 	"github.com/whaaaley/bloodhound/src/modules"
-	"github.com/whaaaley/bloodhound/src/modules/grams"
-	"github.com/whaaaley/bloodhound/src/modules/letters"
-	"github.com/whaaaley/bloodhound/src/tally"
+	"github.com/whaaaley/bloodhound/src/read"
 )
 
 // People is what stands in the list beside the models.
@@ -27,48 +23,35 @@ type Sure struct {
 	Percent int
 }
 
-// LLM turns a score into how sure it is that an LLM wrote the text.
-type LLM struct{ Slope, Start float64 }
-
-// Table holds what tells the models apart.
-type Table struct {
-	LLM    LLM
-	Names  []string
-	Sharp  float64
-	Starts []float64
-	Rare   map[string]float64
-	Speaks map[string][]float64
+// Head is what bench/learn found beside the weights: how a score becomes how sure it is that an LLM wrote the text, how sharp the models are told apart, their names and their starts.
+type Head struct {
+	Slope, Start float64
+	Sharp        float64
+	Names        []string
+	Starts       []float64
 }
 
-//go:embed weights.tsv
+//go:embed models.tsv
 var file string
 
-var table = sync.OnceValue(func() Table { return Read(file) })
+var head = sync.OnceValue(func() Head { return Parse(file) })
 
 // Guess gives every model and people, the surest first, 100% together. A text without a word gets none.
-func Guess(text string) []Sure {
-	if strings.TrimSpace(text) == "" {
+func Guess(text read.Text) []Sure {
+	if strings.TrimSpace(text.Plain) == "" {
 		return nil
 	}
-	t := table()
-	llm := 1 / (1 + math.Exp(-t.LLM.Slope*modules.Score(text)-t.LLM.Start))
-	names, shares := []string{People}, []float64{1 - llm}
-	for i, share := range Shares(t.Speak(clean.Text(text)), t.Sharp) {
-		names, shares = append(names, t.Names[i]), append(shares, llm*share)
+	h := head()
+	llm := 1 / (1 + math.Exp(-h.Slope*modules.Score(text)-h.Start))
+	speaks := slices.Clone(h.Starts)
+	for i := range speaks {
+		speaks[i] += text.Words.Speaks[i] + text.Runs.Speaks[i]
+	}
+	names, shares := append(make([]string, 0, 1+len(speaks)), People), append(make([]float64, 0, 1+len(speaks)), 1-llm)
+	for i, share := range Shares(speaks, h.Sharp) {
+		names, shares = append(names, h.Names[i]), append(shares, llm*share)
 	}
 	return percents(names, shares)
-}
-
-// Speak gives how much a cleaned text speaks for each model.
-func (t Table) Speak(text string) []float64 {
-	speaks := slices.Clone(t.Starts)
-	values := Values(text, func(piece string) float64 { return t.Rare[piece] })
-	for _, piece := range slices.Sorted(maps.Keys(values)) {
-		for i, weight := range t.Speaks[piece] {
-			speaks[i] += values[piece] * weight
-		}
-	}
-	return speaks
 }
 
 // Shares turns what speaks for each into shares that are 1 together. The sharper, the more the surest gets.
@@ -83,26 +66,6 @@ func Shares(speaks []float64, sharp float64) []float64 {
 		shares[i] /= sum
 	}
 	return shares
-}
-
-// Pieces gives the words, signs and pairs of a text, and its runs of letters, each kind by itself.
-func Pieces(text string) [][]string {
-	kinds := [][]string{grams.Split(text), letters.Split(text)}
-	for kind, mark := range []string{"w", "l"} {
-		for i, piece := range kinds[kind] {
-			kinds[kind][i] = mark + piece
-		}
-	}
-	return kinds
-}
-
-// Values weighs the pieces of a text. Each kind has the length 1.
-func Values(text string, rare func(string) float64) map[string]float64 {
-	values := map[string]float64{}
-	for _, pieces := range Pieces(text) {
-		maps.Copy(values, tally.Values(pieces, rare))
-	}
-	return values
 }
 
 // percents rounds the shares so that they stay 100 together: those that lost most get what is left. A score proves nothing, so the surest gets 99 at most, and the others what it leaves, as their shares are.
@@ -141,39 +104,24 @@ func percents(names []string, shares []float64) []Sure {
 	return all
 }
 
-// Read takes what bench/learn wrote: how the score becomes a share, how sharp the answer is, the models, their starts, then each piece with how rare it is and how much it speaks for each model.
-func Read(file string) Table {
-	t := Table{Rare: map[string]float64{}, Speaks: map[string][]float64{}}
-	for line := range strings.Lines(file) {
-		v := strings.Split(strings.TrimSuffix(line, "\n"), "\t")
-		switch {
-		case t.LLM == LLM{}:
-			t.LLM = LLM{number(v[0]), number(v[1])}
-		case t.Sharp == 0:
-			t.Sharp = number(v[0])
-		case t.Names == nil:
-			t.Names = v
-		case t.Starts == nil:
-			t.Starts = numbers(v)
-		default:
-			t.Rare[v[0]], t.Speaks[v[0]] = number(v[1]), numbers(v[2:])
-		}
+// Parse reads the four lines that bench/learn wrote.
+func Parse(file string) Head {
+	var rows [4][]string
+	for i, line := range strings.SplitN(strings.TrimSuffix(file, "\n"), "\n", len(rows)) {
+		rows[i] = strings.Split(line, "\t")
 	}
-	return t
+	sure := numbers(rows[0])
+	return Head{sure[0], sure[1], numbers(rows[1])[0], rows[2], numbers(rows[3])}
 }
 
 func numbers(all []string) []float64 {
 	n := make([]float64, len(all))
 	for i, s := range all {
-		n[i] = number(s)
-	}
-	return n
-}
-
-func number(s string) float64 {
-	n, err := strconv.ParseFloat(s, 64)
-	if err != nil {
-		panic("weights.tsv: " + err.Error())
+		v, err := strconv.ParseFloat(s, 64)
+		if err != nil {
+			panic("models.tsv: " + err.Error())
+		}
+		n[i] = v
 	}
 	return n
 }

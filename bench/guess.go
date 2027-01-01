@@ -8,6 +8,7 @@ import (
 
 	"github.com/whaaaley/bloodhound/bench/yard"
 	"github.com/whaaaley/bloodhound/src/models"
+	"github.com/whaaaley/bloodhound/src/read"
 )
 
 // named is a text whose writer is known, and the list bloodhound gave it.
@@ -31,16 +32,16 @@ func guessed(suite, tune []yard.Text) string {
 	by, makers := map[string][]named{}, map[string][]named{}
 	for _, t := range suite {
 		if t.LLM {
-			one := named{t.Model, models.Guess(t.Body)}
+			one := named{t.Model, models.Guess(read.Read(t.Body))}
 			held, by[t.Model] = append(held, one), append(by[t.Model], one)
 			makers[maker(t.Model)] = append(makers[maker(t.Model)], one)
 		}
 	}
 	for _, t := range tune {
 		if !t.LLM {
-			people = append(people, named{models.People, models.Guess(t.Body)})
+			people = append(people, named{models.People, models.Guess(read.Read(t.Body))})
 		} else if by[t.Model] != nil {
-			other = append(other, named{t.Model, models.Guess(t.Body)})
+			other = append(other, named{t.Model, models.Guess(read.Read(t.Body))})
 		}
 	}
 	lines := "| Written by | Texts | First guess right | Maker right |\n| --- | ---: | ---: | ---: |\n"

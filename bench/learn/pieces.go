@@ -6,8 +6,6 @@ import (
 	"math"
 	"slices"
 	"strings"
-
-	"github.com/whaaaley/bloodhound/src/tally"
 )
 
 type text struct {
@@ -46,7 +44,7 @@ func weigh(texts []text, split func(string) []string, part float64) string {
 	examples := make([]example, len(texts))
 	for i, t := range texts {
 		examples[i].llm, examples[i].counts = t.llm, t.counts
-		values := tally.Values(split(t.body), func(piece string) float64 { return rare[piece] })
+		values := weighed(split(t.body), func(piece string) float64 { return rare[piece] })
 		for _, piece := range slices.Sorted(maps.Keys(values)) {
 			examples[i].at = append(examples[i].at, at[piece])
 			examples[i].values = append(examples[i].values, values[piece])

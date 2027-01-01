@@ -4,6 +4,8 @@ import (
 	"slices"
 	"strings"
 	"testing"
+
+	"github.com/whaaaley/bloodhound/src/read"
 )
 
 func TestSentencesEndAtASignOrAnEmptyLine(t *testing.T) {
@@ -29,13 +31,13 @@ const (
 
 func TestARobotScoresAboveAPerson(t *testing.T) {
 	m := Module{}
-	if a, b := m.Score(robot), m.Score(person); a <= b {
+	if a, b := m.Score(read.Read(robot)), m.Score(read.Read(person)); a <= b {
 		t.Fatalf("the robot has %.2f and the person %.2f", a, b)
 	}
 }
 
 func TestATextWithoutWordsScoresNothing(t *testing.T) {
-	if got := (Module{}).Score(strings.Repeat(". ", 9)); got != 0 {
+	if got := (Module{}).Score(read.Read(strings.Repeat(". ", 9))); got != 0 {
 		t.Fatalf("got %v", got)
 	}
 }

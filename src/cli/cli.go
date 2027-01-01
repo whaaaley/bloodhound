@@ -64,7 +64,7 @@ func Run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	}
 	answers := make([]answer, len(args))
 	for i, name := range args {
-		text, err := read(name, stdin)
+		text, err := open(name, stdin)
 		if err != nil {
 			return stop(err.Error(), "name a file that can be read")
 		}

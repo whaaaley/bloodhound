@@ -1,6 +1,10 @@
 package modules
 
-import "testing"
+import (
+	"testing"
+
+	"github.com/whaaaley/bloodhound/src/read"
+)
 
 func TestEachModuleHasANameOfItsOwn(t *testing.T) {
 	seen := map[string]bool{}
@@ -15,7 +19,7 @@ func TestEachModuleHasANameOfItsOwn(t *testing.T) {
 
 func TestNoModuleTellsFromAnEmptyText(t *testing.T) {
 	for _, module := range All() {
-		if score := module.Score(""); score != 0 {
+		if score := module.Score(read.Read("")); score != 0 {
 			t.Errorf("%s scores an empty text %v", module.Name(), score)
 		}
 	}
@@ -24,7 +28,7 @@ func TestNoModuleTellsFromAnEmptyText(t *testing.T) {
 func TestTheSameTextInAnotherLookScoresTheSame(t *testing.T) {
 	plain := "# Boat\n\nIt's fine, and the docs say \"go\". It floats well.\n"
 	dressed := "<h1></h1>\n\n![CI](a.svg)\n\nBoat\n====\n\nIt’s fine, and [the docs](https://a.b) say “go”.\nIt floats well."
-	if a, b := Score(plain), Score(dressed); a != b {
+	if a, b := Score(read.Read(plain)), Score(read.Read(dressed)); a != b {
 		t.Fatalf("plain %v, dressed %v", a, b)
 	}
 }
