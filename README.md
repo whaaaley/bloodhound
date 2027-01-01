@@ -37,7 +37,7 @@ $ bloodhound examples/rope.txt
 
 The first number is the score. Above 3.591 a text reads like an LLM's, and only about 1 in 100 texts by people gets there. Below it stands who may have written the text, each with how sure bloodhound is.
 
-It takes 4 milliseconds, on your own computer. No model is asked, and no text is sent anywhere.
+It takes about 3 milliseconds, on your own computer. No model is asked, and no text is sent anywhere.
 
 ## Quick start
 
@@ -112,11 +112,7 @@ EXIT STATUS
 
 ## What it does
 
-Bloodhound first gives a text one plain look: straight quotes, and no badges, tags or link targets. Then it runs each module that is on over the whole text, and adds up what they say. [Modules](docs/modules.md) says what a module is, and when it stays.
-
-It then names every model it knows, with how sure it is. [Models](docs/models.md) says how it gets there.
-
-[Prior art](docs/prior-art.md) names the papers and projects these ideas came from, each with its link.
+Bloodhound gives each text a score, and names every model it knows with how sure it is. [Models](docs/models.md) says how often that is right.
 
 What it can't do:
 
@@ -125,6 +121,33 @@ What it can't do:
 - **Tell close relatives apart.** The maker is right far more often than the model, above all for Claude.
 - **Read every language.** It learned from English alone: news, stories, answers, questions, abstracts and READMEs.
 - **See through a rewrite.** Texts that a person or a tool changed afterwards weren't measured, and neither were people who write in a second language.
+
+## How it works
+
+Bloodhound holds no language model. It holds a long list of small signs, each with a weight, and adds up the weights of those it finds.
+
+1. **Clean.** The text gets one plain look: straight quotes, and no badges, tags or link targets.
+2. **Look.** Three modules go over it:
+   - `grams`: each word and sign, and each pair of neighbors.
+   - `letters`: each run of two to four letters.
+   - `rhythm`: how long and how uneven the sentences are, how many different words there are, and how often each sign stands.
+3. **Add up.** Each sign speaks for an LLM or for a person, a little or a lot. The sum is the score.
+4. **Name the model.** A second list says how much each sign speaks for each model. The sums become shares, which together are 100%.
+
+Some signs, as it learned them:
+
+```
+Speaks for an LLM    ", and"   ", so"   "its"   "whether"   "I'd"   "still"
+Speaks for a person  "..."     "this"   "("     "I think"   "!"     uneven sentences
+```
+
+No sign decides alone, and some surprise: a long dash speaks for a person.
+
+**Who set the weights?** People chose the kinds of signs. The weights were learned: a program read thousands of texts whose writer is known, and moved each weight until the two sides came apart. This is logistic regression, an old and simple kind of machine learning.
+
+**Who set the limit?** Other texts by people did. It stands where 1 in 100 of them lies above.
+
+[Modules](docs/modules.md) says when a module stays, and [Prior art](docs/prior-art.md) names the papers and projects these ideas came from.
 
 ## Performance
 
@@ -135,23 +158,58 @@ What it can't do:
 Each detector read the same 1,580 texts by LLMs and 1,008 by people. Each got the limit at which 1 in 100 of those people is flagged.
 Bloodhound then finds 94.6 of 100 LLM texts. At its own limit, set on other texts, it finds 92.0, and flags 0.7 of 100 people.
 
-It learned from none of these texts, but from others by mostly the same models, and these helped decide which of its parts stayed. The other tools never had that help.
+It learned from none of these texts, but from others by mostly the same models, and these helped decide which of its parts stayed. The other tools never had that help. A blind test, on texts that helped with nothing, comes next and replaces these numbers.
 
 ### Models named
 
-<img src="assets/results-model.svg" width="100%" alt="How often bloodhound names the maker and the model right, for GPT, Claude and Gemini">
+<img src="assets/results-model.svg" width="100%" alt="How often bloodhound names each of thirteen models right">
 
-Thirteen models wrote on the same topics, and 897 of their texts measure this. A blind guess at the model is right 7 times in 100.
-[Models](docs/models.md) has the numbers for each.
+Thirteen models, small and large, each wrote on 69 topics that bloodhound learned nothing from. A blind guess at the model is right 7 times in 100.
+
+| Of 100 texts by | Found | Model named | Maker named |
+| --- | ---: | ---: | ---: |
+| Claude Haiku 5.5 | 100.0 | 63.8 | 94.2 |
+| Claude Sonnet 5.5 | 98.6 | 40.6 | 91.3 |
+| Claude Sonnet 5.6 | 88.4 | 30.4 | 76.8 |
+| Claude Opus 5.5 | 91.3 | 27.5 | 78.3 |
+| Claude Opus 5.6 | 98.6 | 42.0 | 92.8 |
+| Claude Fable 5.2 | 88.4 | 42.0 | 84.1 |
+| Gemini 4 Hydrogen | 85.5 | 46.4 | 72.5 |
+| Gemini 4 Neon | 92.8 | 36.2 | 87.0 |
+| Gemini Helium | 91.3 | 49.3 | 79.7 |
+| GPT-6 Luna | 98.6 | 75.4 | 89.9 |
+| GPT-6.1 Terra | 98.6 | 71.0 | 92.8 |
+| GPT-6.2 Sol | 100.0 | 84.1 | 97.1 |
+| GPT-6.3 Astra | 92.8 | 87.0 | 94.2 |
+
+Found counts at the limit where 1 in 100 people is flagged. Higher is better in every column. [Models](docs/models.md) says how sure the answers are.
 
 ### Time
 
 <img src="assets/results-time.svg" width="100%" alt="Time of bloodhound, proseguard, prosode-slop, slop-lint, lmscan and ZipPy to check 672 words">
 
-[Hyperfine](https://github.com/sharkdp/hyperfine) ran each tool's own command 40 times on one text. The median is 3.6 ms for bloodhound and 10.3 for proseguard, the next one.
-Bloodhound reads 3,212 texts in one call in 0.3 s.
+The median is 3.4 ms for bloodhound and 10.3 for proseguard, the next one. Bloodhound reads 3,212 texts in one call in 0.3 s.
 
-All of this was measured on January 1, 2027, without the network, on a computer that was in use.
+`scripts/bench` runs each tool's own command 40 times on one text with [hyperfine](https://github.com/sharkdp/hyperfine). With the six installed, give it a folder for the results and a text:
+
+```sh
+scripts/bench /tmp README.md
+```
+
+### Memory
+
+<img src="assets/results-memory.svg" width="100%" alt="Peak memory of bloodhound, proseguard, prosode-slop, slop-lint, lmscan and ZipPy">
+
+Memory is the peak of one run, by GNU time: 8.9 MiB for bloodhound, and 3.1 for proseguard, which needs the least.
+
+Time and memory were measured on January 1, 2027, without the network, on a computer that was in use.
+
+### Size
+
+<img src="assets/results-size.svg" width="100%" alt="Lines of code of bloodhound and five other detectors">
+
+The chart counts the code of each program, without tests, blanks, comments, libraries, and what it was made or measured with. Bloodhound's weights aren't code and aren't counted.
+[Stave](https://github.com/whaaaley/stave) draws every chart from `charts.json`.
 
 ### The texts
 
@@ -181,60 +239,63 @@ Choose [slop-lint](https://github.com/eric-sabe/slop-lint), [prosode-slop](https
 ## Project structure
 
 ```
-main.go              entry point
+main.go               entry point
 src/
-  cli/               the command, its usage page and its exit codes
-  clean/             gives every text the same plain look first
-  models/            which model wrote it, and how sure that is
-  modules/           one algorithm in each folder
-    modules.go       the list of those that are on
-    grams/           words, signs and neighboring pairs, weighed by who writes them
-    letters/         runs of two to four letters, weighed the same way
-    rhythm/          how even sentences are, and which signs and endings they use
-  read/              goes over a text once, and finds each piece in the weights
+  cli/                the command, its usage page and its exit codes
+  clean/              gives every text the same plain look first
+  models/             which model wrote it, and how sure that is
+  modules/            one algorithm in each folder
+    modules.go        the list of those that are on
+    grams/            words, signs and neighboring pairs, weighed by who writes them
+    letters/          runs of two to four letters, weighed the same way
+    rhythm/           how even sentences are, and which signs and endings they use
+  read/               goes over a text once, and finds each piece in the weights
 bench/
-  main.go            measures bloodhound
-  answers.go         pairs each text with its answer
-  guess.go           counts how often the right model was named
-  guess_edge.go      prints it
-  load.go            picks the texts of a part
-  load_edge.go       reads them and runs bloodhound over them
-  look_edge.go       prints the numbers of a part
-  move.go            words what a move found
-  move_edge.go       holds a new version against the last one
-  outside_edge.go    measures a detector that isn't ours
-  table.go           lays the numbers out
-  tools_edge.go      starts each version
-  guess_test.go      tests the count
-  main_test.go       tests the rest
-  learn/             finds the weights of a module in the build texts
-  list/              reads the list of texts
-  score/             gives many texts their score at once
-  texts/             checks the texts that bloodhound is measured on
-  yard/              holds an old version against a new one
+  main.go             measures bloodhound
+  answers.go          pairs each text with its answer
+  guess.go            counts how often the right model was named
+  guess_edge.go       prints it
+  load.go             picks the texts of a part
+  load_edge.go        reads them and runs bloodhound over them
+  look_edge.go        prints the numbers of a part
+  move.go             words what a move found
+  move_edge.go        holds a new version against the last one
+  outside_edge.go     measures a detector that isn't ours
+  table.go            lays the numbers out
+  tools_edge.go       starts each version
+  guess_test.go       tests the count
+  main_test.go        tests the rest
+  learn/              finds the weights of a module in the build texts
+  list/               reads the list of texts
+  score/              gives many texts their score at once
+  texts/              checks the texts that bloodhound is measured on
+  yard/               holds an old version against a new one
 docs/
-  models.md          how a model is named, and how often that is right
-  modules.md         what a module is, and when it stays
-  prior-art.md       the papers and projects its ideas came from
-  texts.md           which texts there are, and what the check refuses
-  yardstick.md       how a new version is measured against the last
-examples/            the text at the top
-AGENTS.md            links to this README, for coding agents
-CLAUDE.md            links to this README, for Claude Code
-.canon/              bloodhound's rules, checked by canon
-.canon-shared/       the canon rules shared word for word with the sibling projects
-.hooks/              the maintainer's Git hooks
-.parity/             which files bloodhound keeps in step with its sibling projects
-.gitattributes       checks every text file out with LF line endings, on every platform
-charts.json          the numbers behind each chart, from which stave draws it
+  models.md           how a model is named, and how often that is right
+  modules.md          what a module is, and when it stays
+  prior-art.md        the papers and projects its ideas came from
+  texts.md            which texts there are, and what the check refuses
+  yardstick.md        how a new version is measured against the last
+examples/             the text at the top
+AGENTS.md             links to this README, for coding agents
+CLAUDE.md             links to this README, for Claude Code
+.canon/               bloodhound's rules, checked by canon
+.canon-shared/        the canon rules shared word for word with the sibling projects
+.hooks/               the maintainer's Git hooks
+.parity/              which files bloodhound keeps in step with its sibling projects
+.gitattributes        checks every text file out with LF line endings, on every platform
+charts.json           the numbers behind each chart, from which stave draws it
 assets/
-  results-found.svg  the chart of texts found
-  results-model.svg  the chart of models named
-  results-time.svg   the time chart
+  results-found.svg   the chart of texts found
+  results-model.svg   the chart of models named
+  results-time.svg    the time chart
+  results-memory.svg  the memory chart
+  results-size.svg    the lines-of-code chart
 scripts/
-  check              runs the lint, test and rule checks
-  texts              starts bench/texts
-.github/workflows/   the checks, and the release of main after them
+  check               runs the lint, test and rule checks
+  bench               times bloodhound against five other detectors
+  texts               starts bench/texts
+.github/workflows/    the checks, and the release of main after them
 ```
 
 ## Testing instructions
@@ -249,7 +310,7 @@ scripts/check decisions  # canon's rules in .canon/
 scripts/check github     # the page on GitHub, with gh
 ```
 
-When `lint` names a chart, it no longer shows what `charts.json` says: `go run github.com/whaaaley/stave@v0.1.3 draw` draws it again.
+When `lint` names a chart, it no longer shows what `charts.json` says or how many lines the files have: `go run github.com/whaaaley/stave@v0.1.3 count` draws it again.
 
 ## Releases
 

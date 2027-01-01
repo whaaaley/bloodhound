@@ -1,24 +1,46 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="218" role="img" aria-label="Named right, of 100. Higher is better: The maker: GPT 94, Claude 86, Gemini 80; The very model: GPT 79, Claude 41, Gemini 44">
+<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="410" role="img" aria-label="The very model named, of 100: Claude: Claude Haiku 5.5 64, Claude Sonnet 5.5 41, Claude Sonnet 5.6 30, Claude Opus 5.5 28, Claude Opus 5.6 42, Claude Fable 5.2 42; Gemini: Gemini 4 Hydrogen 46, Gemini 4 Neon 36, Gemini Helium 49; GPT: GPT-6 Luna 75, GPT-6.1 Terra 71, GPT-6.2 Sol 84, GPT-6.3 Astra 87">
 <style>.label, .value, .title, .group { font: 13px ui-sans-serif, system-ui, sans-serif; fill: #6e7781 } .title { font-size: 14px; font-weight: 600 } .group { font-weight: 600 } .value { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px } .theirs { fill: #8c959f; fill-opacity: 0.6 } .ours { fill: #2f81f7 }</style>
-<text x="0" y="16" class="title">Named right, of 100. Higher is better</text>
-<text x="0" y="40" class="group">The maker</text>
-<text x="0" y="64" class="label">GPT</text>
-<text x="100%" y="64" text-anchor="end" class="value">94</text>
-<text x="0" y="86" class="label">Claude</text>
-<text x="100%" y="86" text-anchor="end" class="value">86</text>
-<text x="0" y="108" class="label">Gemini</text>
-<text x="100%" y="108" text-anchor="end" class="value">80</text>
-<text x="0" y="144" class="group">The very model</text>
-<text x="0" y="168" class="label">GPT</text>
-<text x="100%" y="168" text-anchor="end" class="value">79</text>
-<text x="0" y="190" class="label">Claude</text>
-<text x="100%" y="190" text-anchor="end" class="value">41</text>
-<text x="0" y="212" class="label">Gemini</text>
-<text x="100%" y="212" text-anchor="end" class="value">44</text>
-<rect x="57" y="53" height="14" rx="3" class="ours" style="width:calc(100.000% - 84.00px)"/>
-<rect x="57" y="75" height="14" rx="3" class="ours" style="width:calc(91.489% - 76.85px)"/>
-<rect x="57" y="97" height="14" rx="3" class="ours" style="width:calc(85.106% - 71.49px)"/>
-<rect x="57" y="157" height="14" rx="3" class="ours" style="width:calc(100.000% - 84.00px)"/>
-<rect x="57" y="179" height="14" rx="3" class="ours" style="width:calc(51.899% - 43.59px)"/>
-<rect x="57" y="201" height="14" rx="3" class="ours" style="width:calc(55.696% - 46.78px)"/>
+<text x="0" y="16" class="title">The very model named, of 100</text>
+<text x="0" y="40" class="group">Claude</text>
+<text x="0" y="64" class="label">Claude Haiku 5.5</text>
+<text x="100%" y="64" text-anchor="end" class="value">64</text>
+<text x="0" y="86" class="label">Claude Sonnet 5.5</text>
+<text x="100%" y="86" text-anchor="end" class="value">41</text>
+<text x="0" y="108" class="label">Claude Sonnet 5.6</text>
+<text x="100%" y="108" text-anchor="end" class="value">30</text>
+<text x="0" y="130" class="label">Claude Opus 5.5</text>
+<text x="100%" y="130" text-anchor="end" class="value">28</text>
+<text x="0" y="152" class="label">Claude Opus 5.6</text>
+<text x="100%" y="152" text-anchor="end" class="value">42</text>
+<text x="0" y="174" class="label">Claude Fable 5.2</text>
+<text x="100%" y="174" text-anchor="end" class="value">42</text>
+<text x="0" y="210" class="group">Gemini</text>
+<text x="0" y="234" class="label">Gemini 4 Hydrogen</text>
+<text x="100%" y="234" text-anchor="end" class="value">46</text>
+<text x="0" y="256" class="label">Gemini 4 Neon</text>
+<text x="100%" y="256" text-anchor="end" class="value">36</text>
+<text x="0" y="278" class="label">Gemini Helium</text>
+<text x="100%" y="278" text-anchor="end" class="value">49</text>
+<text x="0" y="314" class="group">GPT</text>
+<text x="0" y="338" class="label">GPT-6 Luna</text>
+<text x="100%" y="338" text-anchor="end" class="value">75</text>
+<text x="0" y="360" class="label">GPT-6.1 Terra</text>
+<text x="100%" y="360" text-anchor="end" class="value">71</text>
+<text x="0" y="382" class="label">GPT-6.2 Sol</text>
+<text x="100%" y="382" text-anchor="end" class="value">84</text>
+<text x="0" y="404" class="label">GPT-6.3 Astra</text>
+<text x="100%" y="404" text-anchor="end" class="value">87</text>
+<rect x="139" y="53" height="14" rx="3" class="ours" style="width:calc(100.000% - 166.00px)"/>
+<rect x="139" y="75" height="14" rx="3" class="ours" style="width:calc(64.062% - 106.34px)"/>
+<rect x="139" y="97" height="14" rx="3" class="ours" style="width:calc(46.875% - 77.81px)"/>
+<rect x="139" y="119" height="14" rx="3" class="ours" style="width:calc(43.750% - 72.62px)"/>
+<rect x="139" y="141" height="14" rx="3" class="ours" style="width:calc(65.625% - 108.94px)"/>
+<rect x="139" y="163" height="14" rx="3" class="ours" style="width:calc(65.625% - 108.94px)"/>
+<rect x="139" y="223" height="14" rx="3" class="ours" style="width:calc(93.878% - 155.84px)"/>
+<rect x="139" y="245" height="14" rx="3" class="ours" style="width:calc(73.469% - 121.96px)"/>
+<rect x="139" y="267" height="14" rx="3" class="ours" style="width:calc(100.000% - 166.00px)"/>
+<rect x="139" y="327" height="14" rx="3" class="ours" style="width:calc(86.207% - 143.10px)"/>
+<rect x="139" y="349" height="14" rx="3" class="ours" style="width:calc(81.609% - 135.47px)"/>
+<rect x="139" y="371" height="14" rx="3" class="ours" style="width:calc(96.552% - 160.28px)"/>
+<rect x="139" y="393" height="14" rx="3" class="ours" style="width:calc(100.000% - 166.00px)"/>
 </svg>

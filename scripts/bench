@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+# Times bloodhound and five other detectors on one text, each by its own command, and reads the peak of their memory.
+# It needs them installed by their own names, and hyperfine and GNU time, which macOS names gtime.
+# The results are hyperfine's time.json and GNU time's memory.txt, which stave reads into charts.json.
+[ $# = 2 ] || { echo "usage: scripts/bench <results> <text>" >&2; exit 2; }
+results=$1 text=$2
+gnutime=$(command -v gtime || echo /usr/bin/time)
+names=(bloodhound proseguard prosode-slop slop-lint lmscan zippy)
+commands=("bloodhound $text" "proseguard check $text" "prosode-slop $text" "slop-lint $text" "lmscan $text" "zippy $text")
+
+# Proseguard exits with 1 for a text with findings, so an exit code is no failure here.
+timed=()
+for i in "${!names[@]}"; do timed+=(-n "${names[$i]}" "${commands[$i]}"); done
+hyperfine -N -i --warmup 5 --runs "${BENCH_RUNS:-40}" --export-json "$results/time.json" "${timed[@]}"
+
+: >"$results/memory.txt"
+for command in "${commands[@]}"; do
+  read -ra words <<<"$command"
+  for ((run = 0; run < 10; run++)); do
+    "$gnutime" -v -a -o "$results/memory.txt" "${words[@]}" >/dev/null 2>&1 || [ $? = 1 ]
+  done
+done
