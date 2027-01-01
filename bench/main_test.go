@@ -103,16 +103,17 @@ func TestACallThatFailsIsNotWrittenDown(t *testing.T) {
 	}
 }
 
-func TestTheReadersPairsChangeWithTheVersion(t *testing.T) {
+func TestTheReadersPairsChangeWithTheWritingAlone(t *testing.T) {
 	var texts []yard.Text
 	for i := range 200 {
 		texts = append(texts, yard.Text{AI: true, Body: fmt.Sprintf("text %d", i)})
 	}
-	a, again, b := pick(texts, "commit-a"), pick(texts, "commit-a"), pick(texts, "commit-b")
+	end := func(with string) yard.Rewriter { return func(s string) string { return s + with } }
+	a, again, b := pick(texts, end(".")), pick(texts, end(".")), pick(texts, end("!"))
 	same := 0
 	for i := range a {
 		if a[i] != again[i] {
-			t.Fatal("one version has two draws")
+			t.Fatal("the same writing has two draws")
 		}
 		for _, other := range b {
 			if a[i] == other {
@@ -121,6 +122,6 @@ func TestTheReadersPairsChangeWithTheVersion(t *testing.T) {
 		}
 	}
 	if len(a) != 30 || same > 15 {
-		t.Fatalf("%d pairs, %d of them in both versions", len(a), same)
+		t.Fatalf("%d pairs, %d of them in both draws", len(a), same)
 	}
 }

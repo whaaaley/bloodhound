@@ -94,11 +94,7 @@ func pairs(path string) error {
 		return err
 	}
 	changed := slices.DeleteFunc(tune, func(t yard.Text) bool { return !t.AI || r(t.Body) == t.Body })
-	commit, err := git(recant, "rev-parse", "HEAD")
-	if err != nil {
-		return err
-	}
-	for i, t := range pick(changed, commit) {
+	for i, t := range pick(changed, r) {
 		fmt.Printf("# Pair %d\n\n## First\n\n%s\n## Second\n\n%s\n", i+1, t.Body, r(t.Body))
 	}
 	return nil
