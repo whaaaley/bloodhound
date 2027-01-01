@@ -32,7 +32,7 @@ func open(path string, some []list.Text) ([]yard.Text, error) {
 		if err != nil {
 			return nil, err
 		}
-		texts[i] = yard.Text{Source: t.Source, Model: t.Model, LLM: t.Side == "llm", Body: body}
+		texts[i] = yard.Text{Source: t.Source, Model: t.Model, Kind: list.Kind(t.Kind), LLM: t.Side == "llm", Body: body}
 	}
 	return texts, nil
 }

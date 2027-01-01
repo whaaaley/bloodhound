@@ -52,7 +52,11 @@ func guessed(suite, tune []yard.Text) string {
 	for _, name := range slices.Sorted(maps.Keys(makers)) {
 		lines += guesses("every "+name, makers[name])
 	}
-	lines += guesses("every model", held) + guesses("the same models on tune", other) + guesses("people on tune", people)
+	lines += guesses("every model", held)
+	if len(other) > 0 {
+		lines += guesses("the same models on tune", other)
+	}
+	lines += guesses("people", people)
 	return lines + "\n| Said, 80% sure or more | Texts | How sure | Right |\n| --- | ---: | ---: | ---: |\n" + said(slices.Concat(held, people))
 }
 

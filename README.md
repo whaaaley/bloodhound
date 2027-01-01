@@ -313,6 +313,8 @@ src/
   read/               goes over a text once, and finds each piece in the weights
 bench/
   main.go             measures bloodhound
+  all.go              puts every number of a part together
+  all_edge.go         runs the other detectors over it
   answers.go          pairs each text with its answer
   guess.go            counts how often the right model was named
   guess_edge.go       prints it
@@ -323,7 +325,6 @@ bench/
   look_edge.go        prints the numbers of a part
   move.go             words what a move found
   move_edge.go        holds a new version against the last one
-  outside_edge.go     measures a detector that isn't ours
   phrases.go          counts how often each side uses the listed phrases
   table.go            lays the numbers out
   tools_edge.go       starts each version

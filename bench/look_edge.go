@@ -12,7 +12,7 @@ import (
 )
 
 // look shows a part that nobody reads, and writes the call down. The final one is shown once.
-func look(path, part string) error {
+func look(path, part string, measure func(path, part string) (string, error)) error {
 	calls := filepath.Join(filepath.Dir(path), "calls.tsv")
 	file, err := os.ReadFile(calls)
 	if err != nil && !os.IsNotExist(err) {
@@ -28,12 +28,12 @@ func look(path, part string) error {
 	if err != nil {
 		return err
 	}
-	return record(path, part, []string{part, time.Now().Format("2006-01-02 15:04"), commit})
+	return record(path, part, measure, []string{part, time.Now().Format("2006-01-02 15:04"), commit})
 }
 
 // record shows a part and writes the call down, which counts only once the numbers are there.
-func record(path, part string, columns []string) error {
-	said, err := totals(path, part)
+func record(path, part string, measure func(path, part string) (string, error), columns []string) error {
+	said, err := measure(path, part)
 	if err != nil {
 		return err
 	}

@@ -27,7 +27,7 @@ func measures(suite []list.Written) []yard.Text {
 	var texts []yard.Text
 	for _, t := range suite {
 		if list.Measures(t.Topic) {
-			texts = append(texts, yard.Text{Source: t.Topic, Model: t.Model, LLM: true, Body: t.Body})
+			texts = append(texts, yard.Text{Source: t.Topic, Model: t.Model, Kind: list.Kind(t.Topic), LLM: true, Body: t.Body})
 		}
 	}
 	return texts

@@ -177,3 +177,11 @@ func TestADrawWithoutPeopleSetsNoLimit(t *testing.T) {
 		t.Fatalf("got %q", said)
 	}
 }
+
+func TestRanksCountsPairs(t *testing.T) {
+	texts := []Text{{Body: "1"}, {Body: "3"}, {Body: "2", LLM: true}, {Body: "3", LLM: true}}
+	// Of the four pairs, 2 beats 1, 3 beats 1, 3 draws with 3, and 2 loses to 3.
+	if got := Ranks(texts, func(s string) float64 { return float64(s[0]) }); got != 62.5 {
+		t.Errorf("got %v, want 62.5", got)
+	}
+}

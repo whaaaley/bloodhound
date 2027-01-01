@@ -10,9 +10,9 @@ import (
 
 // Text is one text whose writer is known.
 type Text struct {
-	Source, Model string
-	LLM           bool
-	Body          string
+	Source, Model, Kind string
+	LLM                 bool
+	Body                string
 }
 
 // Detector gives a text a score, higher the more it reads like an LLM's.
@@ -114,4 +114,24 @@ func Detectors(limit, texts []Text, old, new Detector) Verdict {
 	}
 	v.Kept = len(v.Reasons) == 0
 	return v
+}
+
+// Ranks is of 100 pairs, one text by an LLM and one by a person, in how many the LLM's has the higher score. A draw counts half.
+func Ranks(texts []Text, d Detector) float64 {
+	var people, llm []float64
+	for _, t := range texts {
+		if t.LLM {
+			llm = append(llm, d(t.Body))
+		} else {
+			people = append(people, d(t.Body))
+		}
+	}
+	slices.Sort(people)
+	twice := 0
+	for _, x := range llm {
+		below, _ := slices.BinarySearch(people, x)
+		above, _ := slices.BinarySearch(people, math.Nextafter(x, math.Inf(1)))
+		twice += below + above
+	}
+	return 50 * float64(twice) / float64(len(people)*len(llm))
 }

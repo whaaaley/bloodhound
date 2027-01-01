@@ -15,7 +15,7 @@ func TestTheFinalPartOpensOnce(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(folder, "calls.tsv"), []byte("sealed\t2027-01-01\nfinal\t2027-01-02\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	if err := look(filepath.Join(folder, "texts.tsv"), "final"); err == nil || !strings.Contains(err.Error(), "opened before") {
+	if err := look(filepath.Join(folder, "texts.tsv"), "final", totals); err == nil || !strings.Contains(err.Error(), "opened before") {
 		t.Fatalf("got %v", err)
 	}
 }
@@ -69,7 +69,7 @@ func TestTheOrderOfTheTextsTellsNothing(t *testing.T) {
 
 func TestACallThatFailsIsNotWrittenDown(t *testing.T) {
 	folder := t.TempDir()
-	if err := record(filepath.Join(folder, "texts.tsv"), "sealed", []string{"sealed", "now"}); err == nil {
+	if err := record(filepath.Join(folder, "texts.tsv"), "sealed", totals, []string{"sealed", "now"}); err == nil {
 		t.Fatal("a part without a list was shown")
 	}
 	if _, err := os.Stat(filepath.Join(folder, "calls.tsv")); !os.IsNotExist(err) {

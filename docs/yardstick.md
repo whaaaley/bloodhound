@@ -3,19 +3,24 @@
 The yardstick says whether a module stays. It runs old against new, on the texts that [Texts](texts.md) describes, and a module that cheats loses on it.
 
 ```sh
-go run ./bench move <module>  # one module, with it against without it
-go run ./bench now            # bloodhound as it is, on tune
-go run ./bench suite          # the thirteen models, on topics never learned from
-go run ./bench kinds          # each kind of text, by its own limit and by one for all
-go run ./bench phrases        # how often LLMs and people use the listed phrases
-go run ./bench guess          # which model wrote it, on topics never learned from
-go run ./bench ask            # the texts as JSON, for another detector
-go run ./bench outside <file> # that detector's numbers, from its scores
-go run ./bench sealed         # the sealed part, totals alone
-go run ./bench final          # the final part, once
+go run ./bench move <module>   # one module, with it against without it
+go run ./bench now             # bloodhound as it is, on tune
+go run ./bench suite           # the thirteen models, on topics never learned from
+go run ./bench kinds           # each kind of text, by its own limit and by one for all
+go run ./bench phrases         # how often LLMs and people use the listed phrases
+go run ./bench guess           # which model wrote it, on topics never learned from
+go run ./bench all <program>   # every number at once, with other detectors beside
+go run ./bench sealed          # the sealed part, totals alone
+go run ./bench final <program> # the same as all, on the final part, once
 ```
 
 Each `move` adds a line to `~/.local/share/bloodhound/rounds.tsv`, and each look at the sealed or final part one to `calls.tsv` beside it.
+
+The `<program>` runs the other detectors. It reads a JSON list of texts, and prints one list of scores for each detector, higher for an LLM:
+
+```json
+{"slop-lint": [0.4, 0], "ZipPy": [-0.2, 0.1]}
+```
 
 ## The limit
 
