@@ -14,8 +14,8 @@ const page = `NAME
     bloodhound - measures how much a text reads like an LLM wrote it
 
 SYNOPSIS
-    bloodhound [--json] [--kind <kind>] <file>...
-    bloodhound [--json] [--kind <kind>] -
+    bloodhound [--json] [--phrases] [--kind <kind>] <file>...
+    bloodhound [--json] [--phrases] [--kind <kind>] -
     bloodhound --version
     bloodhound help
 
@@ -37,6 +37,11 @@ OPTIONS
         Measure the files as this kind of text. People write docs in
         another way than stories, so each kind has a limit of its own.
         Without it, bloodhound goes by what each text looks like.
+
+    --phrases
+        Name each worn-out phrase with its line and column, and how many
+        times as often LLMs use it as people do. Code is passed over.
+        With --json, each text has a list of them.
 
     --version, -v
         Print the version bloodhound was built at, such as v0.1.4, or
@@ -64,25 +69,26 @@ func Run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		fmt.Fprintln(stdout, "bloodhound", version())
 		return 0
 	}
-	list, kind := false, ""
-	for len(args) > 0 && (args[0] == "--json" || args[0] == "--kind") {
-		if args[0] == "--json" {
-			list, args = true, args[1:]
+	list, how := false, asked{}
+	for len(args) > 0 && (args[0] == "--json" || args[0] == "--phrases" || args[0] == "--kind") {
+		if args[0] != "--kind" {
+			list, how.phrases = list || args[0] == "--json", how.phrases || args[0] == "--phrases"
+			args = args[1:]
 			continue
 		}
 		const names = "name docs, posts, articles, papers or stories"
 		if len(args) == 1 {
 			return stop("--kind needs a name", names)
 		}
-		if kind = args[1]; !slices.Contains(kinds.Names, kind) {
-			return stop("no kind is called "+kind, names)
+		if how.kind = args[1]; !slices.Contains(kinds.Names, how.kind) {
+			return stop("no kind is called "+how.kind, names)
 		}
 		args = args[2:]
 	}
 	if len(args) == 0 {
 		return stop("no file named", "run bloodhound <file>, or bloodhound help for the full usage")
 	}
-	answers, err := askAll(args, kind, stdin)
+	answers, err := askAll(args, how, stdin)
 	if !list {
 		for _, a := range answers {
 			fmt.Fprint(stdout, a)

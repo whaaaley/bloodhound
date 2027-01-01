@@ -99,6 +99,24 @@ func TestEachTextIsScoredByItsKind(t *testing.T) {
 	}
 }
 
+func TestPhrasesAreNamedWithTheirLine(t *testing.T) {
+	const text = "Hello.\n\nThere are a few things to do.\n"
+	code, out, problem := run(text, "--phrases", "-")
+	if want := regexp.MustCompile(`(?m)^-:3:\d+  \S.*  \d+ times as often$`); code != 0 || !want.MatchString(out) {
+		t.Errorf("exit %d, printed %q and %q, not %s", code, out, problem, want)
+	}
+	code, out, problem = run(text, "--json", "--phrases", "-")
+	var got []struct {
+		Phrases []struct {
+			Line   int
+			Phrase string
+		}
+	}
+	if err := json.Unmarshal([]byte(out), &got); err != nil || code != 0 || len(got) != 1 || len(got[0].Phrases) == 0 || got[0].Phrases[0].Line != 3 {
+		t.Errorf("exit %d, %v, printed %q and %q", code, err, out, problem)
+	}
+}
+
 func TestWhatCannotBeMeasuredSaysWhy(t *testing.T) {
 	for _, test := range []struct{ name, arg, want string }{
 		{"no file", "", "bloodhound: no file named\nnext: run bloodhound <file>"},

@@ -7,6 +7,7 @@ go run ./bench move <module>  # one module, with it against without it
 go run ./bench now            # bloodhound as it is, on tune
 go run ./bench suite          # the thirteen models, on topics never learned from
 go run ./bench kinds          # each kind of text, by its own limit and by one for all
+go run ./bench phrases        # how often LLMs and people use the listed phrases
 go run ./bench guess          # which model wrote it, on topics never learned from
 go run ./bench ask            # the texts as JSON, for another detector
 go run ./bench outside <file> # that detector's numbers, from its scores

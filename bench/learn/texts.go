@@ -38,6 +38,7 @@ type set struct {
 	texts          []text // for the modules, or for how sure a score is
 	learns, others []sorted
 	suite          []list.Written
+	told           []told // for the phrases, as they were written
 }
 
 // gather sorts the texts by what they are for. Named says that the models are learned, which takes the other half of build.
@@ -45,6 +46,9 @@ func gather(build []found, people, suite []list.Written, named bool) set {
 	var s set
 	for _, t := range build {
 		one := sorted{clean.Text(t.body), list.Kind(t.Kind), t.Side == "llm"}
+		if !list.Measures(t.Topic) {
+			s.told = append(s.told, told{t.Topic, one.kind, t.body, one.llm})
+		}
 		if takes(t.Text, true) {
 			s.others = append(s.others, one)
 		} else if takes(t.Text, false) {
@@ -56,6 +60,9 @@ func gather(build []found, people, suite []list.Written, named bool) set {
 	}
 	for _, t := range people {
 		one := sorted{clean.Text(t.Body), list.Kind(t.Topic), false}
+		if list.RoleOf(t.Topic) != list.Checks {
+			s.told = append(s.told, told{t.Topic, one.kind, t.Body, false})
+		}
 		switch list.RoleOf(t.Topic) {
 		case list.Teaches:
 			s.learns = append(s.learns, one)
@@ -73,6 +80,7 @@ func gather(build []found, people, suite []list.Written, named bool) set {
 	s.suite = slices.DeleteFunc(suite, func(t list.Written) bool { return list.Measures(t.Topic) })
 	for _, t := range s.suite {
 		s.learns = append(s.learns, sorted{clean.Text(t.Body), list.Kind(t.Topic), true})
+		s.told = append(s.told, told{t.Topic, list.Kind(t.Topic), t.Body, true})
 	}
 	s.texts = append(s.texts, beside(s.suite, s.texts)...)
 	return s

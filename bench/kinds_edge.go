@@ -6,8 +6,8 @@ import (
 	"github.com/whaaaley/bloodhound/bench/list"
 )
 
-// kindsOf prints the table of the kinds.
-func kindsOf(path string) error {
+// unseen prints what one way says of the texts nothing was learned from.
+func unseen(path string, says func([]told) string) error {
 	all, err := list.Load(path)
 	if err != nil {
 		return err
@@ -27,6 +27,6 @@ func kindsOf(path string) error {
 	if err != nil {
 		return err
 	}
-	fmt.Print(byKind(measuring(rest, bodies, suite, people)))
+	fmt.Print(says(measuring(rest, bodies, suite, people)))
 	return nil
 }

@@ -96,7 +96,7 @@
         {"name": "ZipPy", "version": "37fe2b2", "value": 341},
         {"name": "prosode-slop", "version": "0.1.1", "value": 637},
         {"name": "slop-lint", "version": "0.10.3", "value": 977},
-        {"name": "bloodhound", "value": 1024, "ours": true, "count": {"files": ["*.go", ":!bench/*"]}},
+        {"name": "bloodhound", "value": 1152, "ours": true, "count": {"files": ["*.go", ":!bench/*"]}},
         {"name": "proseguard", "version": "0.0.1", "value": 2269},
         {"name": "lmscan", "version": "0.6.1", "value": 3207}
       ]

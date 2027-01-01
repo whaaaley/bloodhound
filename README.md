@@ -73,6 +73,17 @@ People write docs in another way than stories, so each kind of text has a limit 
 bloodhound --kind docs README.md
 ```
 
+To see which words to change, add `--phrases`. It names each worn-out phrase with its line and column:
+
+```
+$ echo "The quickest way is a small set of tests." | bloodhound --phrases -
+...
+-:1:1  the quickest  17 times as often
+-:1:21  a small set of  16 times as often
+```
+
+Each is a phrase that LLMs use that many times as often as people.
+
 ## Background
 
 A bloodhound follows a scent a person can't smell. Every writer leaves one, an LLM too: in its words, its letters and the rhythm of its sentences.
@@ -86,8 +97,8 @@ NAME
     bloodhound - measures how much a text reads like an LLM wrote it
 
 SYNOPSIS
-    bloodhound [--json] [--kind <kind>] <file>...
-    bloodhound [--json] [--kind <kind>] -
+    bloodhound [--json] [--phrases] [--kind <kind>] <file>...
+    bloodhound [--json] [--phrases] [--kind <kind>] -
     bloodhound --version
     bloodhound help
 
@@ -109,6 +120,11 @@ OPTIONS
         Measure the files as this kind of text. People write docs in
         another way than stories, so each kind has a limit of its own.
         Without it, bloodhound goes by what each text looks like.
+
+    --phrases
+        Name each worn-out phrase with its line and column, and how many
+        times as often LLMs use it as people do. Code is passed over.
+        With --json, each text has a list of them.
 
     --version, -v
         Print the version bloodhound was built at, such as v0.1.4, or
@@ -162,6 +178,10 @@ No sign decides alone, and some surprise: a long dash speaks for a person.
 
 [Modules](docs/modules.md) says when a module stays, and [Prior art](docs/prior-art.md) names the papers and projects these ideas came from.
 
+### Worn-out phrases
+
+`--phrases` goes by a list of its own, and doesn't change the score. A program counted every run of one to five words in the texts. A phrase got on the list when at least 8 times as many LLM texts have it, on 10 subjects or more and in more than one kind of text. That left 165.
+
 ## Performance
 
 ### Texts found
@@ -187,6 +207,17 @@ At the limits bloodhound comes with, over 2,965 texts by people and 1,745 by LLM
 | all of them | 95.5 | 1.0 | 95.1 | 1.0 |
 
 The last two columns show what one limit for every kind would do. Found is better higher, and flagged lower.
+
+### Phrases
+
+The list met the same texts as the kinds above, and was counted from none of them:
+
+| | By LLMs | By people |
+| --- | ---: | ---: |
+| Phrases named in 1,000 words | 3.15 | 0.41 |
+| Of 100 texts, with at least one | 50.6 | 10.6 |
+
+LLMs used 154 of the 165 phrases more often than people there too, and 142 at least twice as often. One phrase proves nothing: about 1 in 10 texts by people has one.
 
 ### Models named
 
@@ -249,19 +280,19 @@ They stay private: many belong to other people, and a detector can't learn by he
 All of these run on your computer and ask no model:
 
 ```
-              Version  Made to                       Found  Ranks right  Names the model
-Bloodhound             tell who wrote a text          94.8         99.6  yes
-slop-lint     0.10.3   find worn-out phrases           5.9         48.3  no
-prosode-slop  0.1.1    find worn-out phrases           3.1         57.0  no
-lmscan        0.6.1    tell who wrote a text           0.3         48.2  yes
-proseguard    0.0.1    find worn-out phrases           0.2         46.1  no
-ZipPy         37fe2b2  tell who wrote a text           0.0         36.7  no
+              Version  Made to                       Found  Ranks right  Names the model  Names phrases
+Bloodhound             tell who wrote a text          94.8         99.6  yes              yes
+slop-lint     0.10.3   find worn-out phrases           5.9         48.3  no               yes
+prosode-slop  0.1.1    find worn-out phrases           3.1         57.0  no               yes
+lmscan        0.6.1    tell who wrote a text           0.3         48.2  yes              no
+proseguard    0.0.1    find worn-out phrases           0.2         46.1  no               yes
+ZipPy         37fe2b2  tell who wrote a text           0.0         36.7  no               no
 ```
 
 - **Found:** LLM texts flagged, of 100, where 1 in 100 people is flagged too. Higher is better.
 - **Ranks right:** of 100 pairs, one text by an LLM and one by a person, how often the LLM's gets the higher score. 50 is a coin toss.
 
-Choose [slop-lint](https://github.com/eric-sabe/slop-lint), [prosode-slop](https://github.com/jordan-gibbs/prosode-slop) or [proseguard](https://github.com/racetozero/proseguard) to see which phrases to change. They point at the line, and bloodhound doesn't.
+Choose [slop-lint](https://github.com/eric-sabe/slop-lint), [prosode-slop](https://github.com/jordan-gibbs/prosode-slop) or [proseguard](https://github.com/racetozero/proseguard) for rules on style that people wrote by hand. Bloodhound names only phrases it counted.
 [lmscan](https://github.com/stef41/lmscan) explains its verdict sign by sign. [ZipPy](https://github.com/thinkst/zippy) is from 2023 and takes other LLM texts to compare with.
 
 ## Project structure
@@ -278,6 +309,7 @@ src/
     grams/            words, signs and neighboring pairs, weighed by who writes them
     letters/          runs of two to four letters, weighed the same way
     rhythm/           how even sentences are, and which signs and endings they use
+  phrases/            finds the phrases that LLMs wear out
   read/               goes over a text once, and finds each piece in the weights
 bench/
   main.go             measures bloodhound
@@ -292,6 +324,7 @@ bench/
   move.go             words what a move found
   move_edge.go        holds a new version against the last one
   outside_edge.go     measures a detector that isn't ours
+  phrases.go          counts how often each side uses the listed phrases
   table.go            lays the numbers out
   tools_edge.go       starts each version
   guess_test.go       tests the count

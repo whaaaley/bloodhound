@@ -1,4 +1,4 @@
-// Learn writes the weights that bloodhound starts with: go run ./bench/learn grams|letters|rhythm|kinds|models. The modules come first, then the kinds, whose limits lie on what the modules say, then the models.
+// Learn writes the weights that bloodhound starts with: go run ./bench/learn grams|letters|rhythm|kinds|phrases|models. The modules come first, then the kinds, whose limits lie on what the modules say, then the models.
 package main
 
 import (
@@ -15,6 +15,9 @@ var ways = map[string]func(set) (map[string]string, error){
 	"rhythm":  module("rhythm", beat),
 	"kinds": func(s set) (map[string]string, error) {
 		return map[string]string{"src/kinds/weights.tsv": sortOut(s.learns, s.others)}, nil
+	},
+	"phrases": func(s set) (map[string]string, error) {
+		return map[string]string{"src/phrases/phrases.tsv": overused(s.told)}, nil
 	},
 	"models": func(s set) (map[string]string, error) {
 		head, pieces, err := tell(s.suite, s.texts)
@@ -33,7 +36,7 @@ func main() {
 	log.SetFlags(0)
 	log.SetPrefix("learn: ")
 	if len(os.Args) != 2 || ways[os.Args[1]] == nil {
-		log.Fatal("usage: go run ./bench/learn grams|letters|rhythm|kinds|models|pack")
+		log.Fatal("usage: go run ./bench/learn grams|letters|rhythm|kinds|phrases|models|pack")
 	}
 	check := func(err error) {
 		if err != nil {

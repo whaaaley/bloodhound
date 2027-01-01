@@ -24,7 +24,9 @@ func main() {
 	case len(args) == 1 && args[0] == "guess":
 		err = guess(*path)
 	case len(args) == 1 && args[0] == "kinds":
-		err = kindsOf(*path)
+		err = unseen(*path, byKind)
+	case len(args) == 1 && args[0] == "phrases":
+		err = unseen(*path, byPhrase)
 	case len(args) == 1 && args[0] == "ask":
 		err = ask(*path)
 	case len(args) == 2 && args[0] == "outside":
@@ -32,7 +34,7 @@ func main() {
 	case len(args) == 1 && (args[0] == "sealed" || args[0] == "final"):
 		err = look(*path, args[0])
 	default:
-		err = errors.New("usage: go run ./bench [--list <path>] move <module> | now | suite | guess | kinds | ask | outside <answers> | sealed | final")
+		err = errors.New("usage: go run ./bench [--list <path>] move <module> | now | suite | guess | kinds | phrases | ask | outside <answers> | sealed | final")
 	}
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "bench:", err)
