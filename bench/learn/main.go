@@ -1,4 +1,4 @@
-// Learn writes the weights of a module from the half of build that modules learn from: go run ./bench/learn grams
+// Learn writes the weights of a module from the half of build that modules learn from: go run ./bench/learn grams|rhythm
 package main
 
 import (
@@ -11,8 +11,9 @@ import (
 func main() {
 	log.SetFlags(0)
 	log.SetPrefix("learn: ")
-	if len(os.Args) != 2 || os.Args[1] != "grams" {
-		log.Fatal("usage: go run ./bench/learn grams")
+	ways := map[string]func([]text) string{"grams": weigh, "rhythm": beat}
+	if len(os.Args) != 2 || ways[os.Args[1]] == nil {
+		log.Fatal("usage: go run ./bench/learn grams|rhythm")
 	}
 	all, err := list.Load(list.Path())
 	if err != nil {
@@ -29,7 +30,7 @@ func main() {
 		}
 		texts = append(texts, text{body, t.Side == "ai"})
 	}
-	if err := os.WriteFile("src/modules/grams/weights.tsv", []byte(weigh(texts)), 0o644); err != nil {
+	if err := os.WriteFile("src/modules/"+os.Args[1]+"/weights.tsv", []byte(ways[os.Args[1]](texts)), 0o644); err != nil {
 		log.Fatal(err)
 	}
 }

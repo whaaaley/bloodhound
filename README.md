@@ -80,6 +80,7 @@ src/
   modules/           one algorithm in each folder
     modules.go       the list of those that are on
     grams/           words, signs and neighboring pairs, weighed by who writes them
+    rhythm/          how even sentences are, and which signs and endings they use
 bench/
   main.go            measures cant and recant against each other
   answers.go         pairs each text with its answer
