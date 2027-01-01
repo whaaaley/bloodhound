@@ -34,6 +34,8 @@ To hold detectors beside each other, the hit rate is also given at the limit whe
 
 Each is given for all texts and by length: under 150 words, 150 to 299, and 300 or more.
 
+`go run ./bench guess` measures the list of models instead: how often its first guess is right, its maker is, and what it is 80% sure of. [Models](models.md#how-often-it-is-right) has the numbers.
+
 ## When a module stays
 
 Each move is measured on tune and on the suite's fifth of topics that nothing learned from, all together. These have to hold:
