@@ -64,3 +64,10 @@ func TestNothingIsEverCertain(t *testing.T) {
 		}
 	}
 }
+
+func TestWhatIsLeftGoesToTheStrongest(t *testing.T) {
+	got := percents([]string{"people", "a", "b", "c"}, []float64{0.999, 0.0001, 0.0008, 0.0001})
+	if want := []Sure{{"people", 99}, {"b", 1}, {"a", 0}, {"c", 0}}; !slices.Equal(got, want) {
+		t.Errorf("got %v, want %v", got, want)
+	}
+}

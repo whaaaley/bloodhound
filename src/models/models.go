@@ -105,25 +105,39 @@ func Values(text string, rare func(string) float64) map[string]float64 {
 	return values
 }
 
-// percents rounds the shares so that they stay 100 together: those that lost most get what is left.
+// percents rounds the shares so that they stay 100 together: those that lost most get what is left. A score proves nothing, so the surest gets 99 at most, and the others what it leaves, as their shares are.
 func percents(names []string, shares []float64) []Sure {
-	order := make([]int, len(names))
-	all := make([]Sure, len(names))
-	left := 100
+	type part struct {
+		name  string
+		share float64
+	}
+	parts := make([]part, len(names))
 	for i, name := range names {
-		all[i], order[i] = Sure{name, int(shares[i] * 100)}, i
+		parts[i] = part{name, shares[i]}
+	}
+	slices.SortStableFunc(parts, func(a, b part) int { return cmp.Compare(b.share, a.share) })
+	if rest := 1 - parts[0].share; rest < 0.01 {
+		parts[0].share = 0.99
+		for i := range parts[1:] {
+			parts[i+1].share *= 0.01 / max(rest, 1e-300)
+		}
+	}
+	all, lost, left := make([]Sure, len(parts)), make([]int, len(parts)), 100
+	for i, p := range parts {
+		all[i], lost[i] = Sure{p.name, int(p.share * 100)}, i
 		left -= all[i].Percent
 	}
-	lost := func(i int) float64 { return shares[i]*100 - float64(all[i].Percent) }
-	slices.SortStableFunc(order, func(a, b int) int { return cmp.Compare(lost(b), lost(a)) })
-	for _, i := range order[:left] {
+	over := func(i int) float64 {
+		if all[i].Percent == 99 {
+			return -1
+		}
+		return parts[i].share*100 - float64(all[i].Percent)
+	}
+	slices.SortStableFunc(lost, func(a, b int) int { return cmp.Compare(over(b), over(a)) })
+	for _, i := range lost[:left] {
 		all[i].Percent++
 	}
 	slices.SortStableFunc(all, func(a, b Sure) int { return b.Percent - a.Percent })
-	// A score proves nothing, so one answer is always left open.
-	if all[0].Percent == 100 {
-		all[0].Percent, all[1].Percent = 99, 1
-	}
 	return all
 }
 
